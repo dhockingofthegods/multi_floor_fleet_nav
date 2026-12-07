@@ -1,0 +1,58 @@
+import os
+from ament_index_python.packages import get_package_share_directory
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration
+
+
+def generate_launch_description():
+    world_share = get_package_share_directory('amr_sim_world')
+    nav_share = get_package_share_directory('amr_navigation')
+
+    sim = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(world_share, 'launch', 'rmf_hotel.launch.py')
+        ),
+        launch_arguments={
+            'robot_ns': LaunchConfiguration('robot_ns'),
+            'lidar_mode': LaunchConfiguration('lidar_mode'),
+            'headless': LaunchConfiguration('headless'),
+            'launch_foxglove': LaunchConfiguration('launch_foxglove'),
+            'publish_odom_tf': 'false',
+            'spawn_x': LaunchConfiguration('init_x'),
+            'spawn_y': LaunchConfiguration('init_y'),
+            'spawn_z': '0.12',
+            'spawn_yaw': LaunchConfiguration('init_yaw'),
+        }.items(),
+    )
+
+    nav = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(nav_share, 'launch', 'navigation.launch.py')
+        ),
+        launch_arguments={
+            'mode': LaunchConfiguration('mode'),
+            'robot_ns': LaunchConfiguration('robot_ns'),
+            'use_sim_time': 'true',
+            'map_yaml': LaunchConfiguration('map_yaml'),
+            'init_x': LaunchConfiguration('init_x'),
+            'init_y': LaunchConfiguration('init_y'),
+            'init_yaw': LaunchConfiguration('init_yaw'),
+            'current_floor': '1',
+        }.items(),
+    )
+
+    return LaunchDescription([
+        DeclareLaunchArgument('mode', default_value='ours'),
+        DeclareLaunchArgument('robot_ns', default_value='amr_1'),
+        DeclareLaunchArgument('lidar_mode', default_value='2d'),
+        DeclareLaunchArgument('headless', default_value='true'),
+        DeclareLaunchArgument('launch_foxglove', default_value='false'),
+        DeclareLaunchArgument('map_yaml', default_value='rmf_hotel_L1.yaml'),
+        DeclareLaunchArgument('init_x', default_value='19.77'),
+        DeclareLaunchArgument('init_y', default_value='-21.80'),
+        DeclareLaunchArgument('init_yaw', default_value='1.5708'),
+        sim,
+        nav,
+    ])

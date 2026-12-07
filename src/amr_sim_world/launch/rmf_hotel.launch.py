@@ -17,6 +17,7 @@ def _launch_setup(context, *args, **kwargs):
     ns = LaunchConfiguration('robot_ns').perform(context).strip('/')
     lidar_mode = LaunchConfiguration('lidar_mode').perform(context).strip()
     headless = LaunchConfiguration('headless').perform(context).lower() == 'true'
+    publish_odom_tf = LaunchConfiguration('publish_odom_tf').perform(context).lower() == 'true'
     launch_foxglove = LaunchConfiguration('launch_foxglove')
     spawn_x = LaunchConfiguration('spawn_x').perform(context)
     spawn_y = LaunchConfiguration('spawn_y').perform(context)
@@ -88,7 +89,6 @@ def _launch_setup(context, *args, **kwargs):
         '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
         f'/{ns}/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
         f'/{ns}/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry',
-        f'/{ns}/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V',
         f'/{ns}/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model',
         f'/{ns}/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan',
         f'/{ns}/imu/data@sensor_msgs/msg/Imu[gz.msgs.IMU',
@@ -100,6 +100,9 @@ def _launch_setup(context, *args, **kwargs):
         f'/{ns}/ultrasonic/scan_{i}@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan'
         for i in range(5)
     ]
+
+    if publish_odom_tf:
+        bridge_args.append(f'/{ns}/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V')
 
     if lidar_mode == '3d':
         bridge_args.append(
@@ -168,6 +171,7 @@ def generate_launch_description():
         DeclareLaunchArgument('robot_ns', default_value='amr_1'),
         DeclareLaunchArgument('lidar_mode', default_value='2d'),
         DeclareLaunchArgument('headless', default_value='true'),
+        DeclareLaunchArgument('publish_odom_tf', default_value='true'),
         DeclareLaunchArgument('launch_foxglove', default_value='false'),
         DeclareLaunchArgument('spawn_x', default_value='19.77'),
         DeclareLaunchArgument('spawn_y', default_value='-21.80'),

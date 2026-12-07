@@ -1,0 +1,17 @@
+twist_mux:
+  ros__parameters:
+    use_sim_time: true
+    use_stamped: false
+    topics:
+      navigation:
+        topic: /amr_1/cmd_vel_mux_in
+        timeout: 0.5
+        priority: 10
+      teleop:
+        topic: /amr_1/cmd_vel_teleop
+        timeout: 0.5
+        priority: 50
+      e_stop:
+        topic: /amr_1/cmd_vel_estop
+        timeout: 0.5
+        priority: 100
