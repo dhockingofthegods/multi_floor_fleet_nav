@@ -1,0 +1,5 @@
+<library path="degeneracy_speed_critic">
+  <class type="mppi::critics::DegeneracySpeedCritic" base_class_type="mppi::critics::CriticFunction">
+    <description>Dynamic MPPI velocity critic driven by live localization degeneracy and map inlier ratio.</description>
+  </class>
+</library>

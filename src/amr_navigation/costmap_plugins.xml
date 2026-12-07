@@ -1,0 +1,5 @@
+<library path="glass_hazard_layer">
+  <class type="amr_navigation::GlassHazardLayer" base_class_type="nav2_costmap_2d::Layer">
+    <description>Persistent ultrasonic-LiDAR discrepancy costmap layer for transparent glass walls.</description>
+  </class>
+</library>

@@ -13,6 +13,7 @@
         <Peer address="127.0.0.1" />
       </Peers>
       <ParticipantIndex>auto</ParticipantIndex>
+      <MaxAutoParticipantIndex>120</MaxAutoParticipantIndex>
     </Discovery>
     <Internal>
       <Watermarks>
