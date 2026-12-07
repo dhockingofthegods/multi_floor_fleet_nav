@@ -1,0 +1,134 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  static-checks:
+    name: Python, YAML & XML/SDF/Xacro Static Checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML
+        run: python3 -m pip install --quiet pyyaml
+
+      - name: Check Python syntax (py_compile)
+        run: |
+          python3 - << 'PYEOF'
+          import glob
+          import py_compile
+          files = sorted(glob.glob("src/**/*.py", recursive=True))
+          assert files, "No Python files found under src/"
+          for path in files:
+              py_compile.compile(path, doraise=True)
+              print(f"OK py_compile: {path}")
+          PYEOF
+
+      - name: Validate YAML files
+        run: |
+          python3 - << 'PYEOF'
+          import glob
+          import yaml
+          files = (
+              sorted(glob.glob("src/**/*.yaml", recursive=True))
+              + sorted(glob.glob("docker/*.yml"))
+              + sorted(glob.glob(".github/workflows/*.yml"))
+          )
+          assert files, "No YAML files found"
+          for path in files:
+              with open(path, "r", encoding="utf-8") as f:
+                  yaml.safe_load(f)
+              print(f"OK yaml: {path}")
+          PYEOF
+
+      - name: Validate XML / SDF / Xacro well-formedness
+        run: |
+          python3 - << 'PYEOF'
+          import glob
+          import xml.etree.ElementTree as ET
+          files = (
+              sorted(glob.glob("src/**/*.xml", recursive=True))
+              + sorted(glob.glob("src/**/*.sdf", recursive=True))
+              + sorted(glob.glob("src/**/*.xacro", recursive=True))
+              + ["docker/cyclonedds.xml"]
+          )
+          assert files, "No XML/SDF/Xacro files found"
+          for path in files:
+              ET.parse(path)
+              print(f"OK xml: {path}")
+          PYEOF
+
+  ros2-build-and-validate:
+    name: ROS 2 Jazzy Build, Interfaces & URDF Check
+    runs-on: ubuntu-latest
+    container:
+      image: ros:jazzy-ros-base
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build & URDF validation dependencies
+        run: |
+          apt-get update && apt-get install -y --no-install-recommends \
+            python3-colcon-common-extensions \
+            ros-jazzy-xacro \
+            liburdfdom-tools \
+            && rm -rf /var/lib/apt/lists/*
+
+      - name: Build ROS 2 workspace
+        shell: bash
+        run: |
+          set -e
+          source /opt/ros/jazzy/setup.bash
+          colcon build --symlink-install
+
+      - name: Verify custom amr_msgs interfaces
+        shell: bash
+        run: |
+          set -e
+          source /opt/ros/jazzy/setup.bash
+          source install/setup.bash
+          INTERFACES=$(ros2 interface list | grep amr_msgs)
+          echo "$INTERFACES"
+          for iface in \
+            amr_msgs/msg/FleetDirective \
+            amr_msgs/msg/LocalizationHealth \
+            amr_msgs/msg/SafetyState \
+            amr_msgs/srv/DumpBlackbox \
+            amr_msgs/srv/InjectFault \
+            amr_msgs/srv/RequestPassage \
+            amr_msgs/srv/VerifyFloor \
+            amr_msgs/action/GlobalRelocalize; do
+            echo "$INTERFACES" | grep -qxE "[[:space:]]*$iface" || {
+              echo "MISSING INTERFACE: $iface"
+              exit 1
+            }
+          done
+
+      - name: Validate URDF/Xacro expansion
+        shell: bash
+        run: |
+          set -e
+          source /opt/ros/jazzy/setup.bash
+          source install/setup.bash
+          xacro src/amr_description/urdf/amr.urdf.xacro robot_ns:=amr_1 | check_urdf -
+
+      - name: Run colcon tests
+        shell: bash
+        run: |
+          set -e
+          source /opt/ros/jazzy/setup.bash
+          source install/setup.bash
+          colcon test --packages-select amr_msgs amr_description
+          colcon test-result --verbose

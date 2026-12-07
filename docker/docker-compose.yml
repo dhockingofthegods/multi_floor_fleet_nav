@@ -1,0 +1,27 @@
+services:
+  amr_dev:
+    image: hospital-amr-fleet:jazzy
+    build:
+      context: .
+      dockerfile: Dockerfile
+      network: host
+    network_mode: host
+    ipc: host
+    shm_size: "2gb"
+    stdin_open: true
+    tty: true
+    volumes:
+      - ..:/ws
+    environment:
+      - DISPLAY=${DISPLAY:-}
+      - QT_X11_NO_MITSHM=1
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - CYCLONEDDS_URI=file:///ws/docker/cyclonedds.xml
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: cdi
+              device_ids:
+                - nvidia.com/gpu=all
+              capabilities: [gpu]

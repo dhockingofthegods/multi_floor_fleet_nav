@@ -1,0 +1,21 @@
+# Goal
+string robot_id
+bool allow_active_rotation      # Allow 360-deg rotation if initial confidence is low
+float32 min_confidence          # Absolute confidence threshold tau_abs (default 0.55)
+float32 min_margin_ratio        # Top-1 / Top-2 floor margin ratio tau_ratio (default 1.35)
+---
+# Result
+uint8 SUCCESS=0
+uint8 AMBIGUOUS_REJECTED=1
+uint8 TIMEOUT=2
+uint8 status
+uint8 floor_id
+geometry_msgs/PoseWithCovarianceStamped pose
+float32 best_floor_score
+float32 second_floor_score
+float32 elapsed_sec
+---
+# Feedback
+string stage                    # "FAISS_RETRIEVAL", "LIGHTGLUE_MATCH", "LIDAR_VERIFY", "ACTIVE_ROTATE"
+uint8 views_collected
+float32 current_best_score
