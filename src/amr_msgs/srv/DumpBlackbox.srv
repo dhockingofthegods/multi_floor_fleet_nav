@@ -1,0 +1,8 @@
+string reason_code
+float32 pre_trigger_sec         # Default 30.0 s
+float32 post_trigger_sec        # Default 5.0 s
+---
+bool success
+string mcap_file_path
+string report_json_path
+uint64 file_size_bytes

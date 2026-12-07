@@ -1,0 +1,12 @@
+string robot_id
+uint8 PRIORITY_NORMAL=1
+uint8 PRIORITY_URGENT=10
+uint8 priority
+string[] mutex_zone_ids         # Ordered single-lane corridors / L-intersections ahead
+float32[] eta_enter_sec
+float32[] eta_exit_sec
+---
+bool granted
+string directive                # "PROCEED", "HOLD", "YIELD_TO_BAY"
+string assigned_bay_node_id     # Passing Bay node id if yielding
+string blocking_robot_id

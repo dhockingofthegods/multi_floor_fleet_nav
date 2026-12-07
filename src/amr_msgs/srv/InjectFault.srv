@@ -1,0 +1,6 @@
+string robot_id
+string fault_type               # "WHEEL_SLIP", "LIDAR_OCCLUSION", "POSE_JUMP", "CLEAR"
+float32 severity                # e.g., 0.4 (40% slip), 0.7 (70% occlusion), 1.2 (1.2 m jump)
+float32 duration_sec
+---
+bool applied

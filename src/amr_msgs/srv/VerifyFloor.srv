@@ -1,0 +1,13 @@
+string robot_id
+uint8 expected_floor
+float32 expected_delta_z        # Expected elevation change from start floor (m)
+float32 measured_delta_z        # Elevation change from Barometer + IMU (m)
+---
+bool approved_to_exit           # True ONLY when all 3 gates pass
+bool gate1_altitude_pass
+bool gate2_visual_pass
+bool gate3_lidar_pass
+uint8 estimated_floor
+float32 visual_margin_ratio
+float32 lidar_inlier_ratio
+geometry_msgs/PoseWithCovarianceStamped verified_pose

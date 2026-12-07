@@ -1,0 +1,12 @@
+build/
+install/
+log/
+*.mcap
+*.db3
+__pycache__/
+*.pyc
+*.pyo
+.vscode/
+*.egg-info/
+.pytest_cache/
+artifacts/
