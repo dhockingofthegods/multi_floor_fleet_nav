@@ -1,5 +1,6 @@
 IMAGE_NAME := hospital-amr-fleet:jazzy
 WS_DIR := $(CURDIR)
+LIDAR_MODE ?= 2d
 
 DOCKER_RUN_FLAGS := --rm \
 	--device nvidia.com/gpu=all \
@@ -9,7 +10,15 @@ DOCKER_RUN_FLAGS := --rm \
 	-v $(WS_DIR):/ws \
 	-v $(WS_DIR)/.gz_fuel_cache:/root/.gz/fuel
 
-.PHONY: docker-build docker-build-vn shell build smoke-test foxglove hospital hospital-foxglove setup-rmf-hotel rmf-hotel rmf-hotel-foxglove clean
+DOCKER_GUI_FLAGS := \
+	-e DISPLAY=$(DISPLAY) \
+	-e QT_X11_NO_MITSHM=1 \
+	-e __NV_PRIME_RENDER_OFFLOAD=1 \
+	-e __GLX_VENDOR_LIBRARY_NAME=nvidia \
+	-v /tmp/.X11-unix:/tmp/.X11-unix:rw \
+	$(if $(XAUTHORITY),-e XAUTHORITY=/tmp/.Xauthority -v $(XAUTHORITY):/tmp/.Xauthority:ro,)
+
+.PHONY: docker-build docker-build-vn shell build smoke-test foxglove smoke-gui hospital hospital-foxglove hospital-gui setup-rmf-hotel rmf-hotel rmf-hotel-foxglove rmf-hotel-gui clean
 
 docker-build:
 	DOCKER_BUILDKIT=1 docker build --network=host -t $(IMAGE_NAME) -f docker/Dockerfile docker/
@@ -29,19 +38,29 @@ build:
 
 smoke-test:
 	docker run $(DOCKER_RUN_FLAGS) $(IMAGE_NAME) \
-		bash -c "ros2 launch amr_description sim_smoke_test.launch.py headless:=true launch_foxglove:=false"
+		bash -c "ros2 launch amr_description sim_smoke_test.launch.py headless:=true launch_foxglove:=false lidar_mode:=$(LIDAR_MODE)"
 
 foxglove:
 	docker run $(DOCKER_RUN_FLAGS) $(IMAGE_NAME) \
-		bash -c "ros2 launch amr_description sim_smoke_test.launch.py headless:=true launch_foxglove:=true"
+		bash -c "ros2 launch amr_description sim_smoke_test.launch.py headless:=true launch_foxglove:=true lidar_mode:=$(LIDAR_MODE)"
+
+smoke-gui:
+	@[ -n "$(XAUTHORITY)" ] || xhost +local:docker >/dev/null 2>&1 || true
+	docker run $(DOCKER_RUN_FLAGS) $(DOCKER_GUI_FLAGS) $(IMAGE_NAME) \
+		bash -c "ros2 launch amr_description sim_smoke_test.launch.py headless:=false launch_foxglove:=true lidar_mode:=$(LIDAR_MODE)"
 
 hospital:
 	docker run $(DOCKER_RUN_FLAGS) $(IMAGE_NAME) \
-		bash -c "ros2 launch amr_sim_world hospital_world.launch.py headless:=true launch_foxglove:=false"
+		bash -c "ros2 launch amr_sim_world hospital_world.launch.py headless:=true launch_foxglove:=false lidar_mode:=$(LIDAR_MODE)"
 
 hospital-foxglove:
 	docker run $(DOCKER_RUN_FLAGS) $(IMAGE_NAME) \
-		bash -c "ros2 launch amr_sim_world hospital_world.launch.py headless:=true launch_foxglove:=true"
+		bash -c "ros2 launch amr_sim_world hospital_world.launch.py headless:=true launch_foxglove:=true lidar_mode:=$(LIDAR_MODE)"
+
+hospital-gui:
+	@[ -n "$(XAUTHORITY)" ] || xhost +local:docker >/dev/null 2>&1 || true
+	docker run $(DOCKER_RUN_FLAGS) $(DOCKER_GUI_FLAGS) $(IMAGE_NAME) \
+		bash -c "ros2 launch amr_sim_world hospital_world.launch.py headless:=false launch_foxglove:=true lidar_mode:=$(LIDAR_MODE)"
 
 setup-rmf-hotel:
 	mkdir -p $(WS_DIR)/.gz_fuel_cache
@@ -51,12 +70,18 @@ setup-rmf-hotel:
 rmf-hotel:
 	mkdir -p $(WS_DIR)/.gz_fuel_cache
 	docker run $(DOCKER_RUN_FLAGS) $(IMAGE_NAME) \
-		bash -c "ros2 launch amr_sim_world rmf_hotel.launch.py headless:=true launch_foxglove:=false"
+		bash -c "ros2 launch amr_sim_world rmf_hotel.launch.py headless:=true launch_foxglove:=false lidar_mode:=$(LIDAR_MODE)"
 
 rmf-hotel-foxglove:
 	mkdir -p $(WS_DIR)/.gz_fuel_cache
 	docker run $(DOCKER_RUN_FLAGS) $(IMAGE_NAME) \
-		bash -c "ros2 launch amr_sim_world rmf_hotel.launch.py headless:=true launch_foxglove:=true"
+		bash -c "ros2 launch amr_sim_world rmf_hotel.launch.py headless:=true launch_foxglove:=true lidar_mode:=$(LIDAR_MODE)"
+
+rmf-hotel-gui:
+	mkdir -p $(WS_DIR)/.gz_fuel_cache
+	@[ -n "$(XAUTHORITY)" ] || xhost +local:docker >/dev/null 2>&1 || true
+	docker run $(DOCKER_RUN_FLAGS) $(DOCKER_GUI_FLAGS) $(IMAGE_NAME) \
+		bash -c "ros2 launch amr_sim_world rmf_hotel.launch.py headless:=false launch_foxglove:=true lidar_mode:=$(LIDAR_MODE)"
 
 clean:
 	rm -rf build install log
