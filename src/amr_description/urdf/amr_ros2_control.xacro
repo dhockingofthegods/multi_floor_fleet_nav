@@ -1,42 +1,76 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-  <xacro:macro name="amr_ros2_control" params="robot_ns controllers_yaml">
+  <xacro:macro name="amr_ros2_control" params="robot_ns controllers_yaml drive_plugin:=ros2_control">
 
-    <ros2_control name="GazeboSimSystem" type="system">
-      <hardware>
-        <plugin>gz_ros2_control/GazeboSimSystem</plugin>
-      </hardware>
+    <xacro:if value="${drive_plugin == 'ros2_control'}">
+      <ros2_control name="GazeboSimSystem" type="system">
+        <hardware>
+          <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+        </hardware>
 
-      <joint name="left_wheel_joint">
-        <command_interface name="velocity">
-          <param name="min">-20.0</param>
-          <param name="max">20.0</param>
-        </command_interface>
-        <state_interface name="position"/>
-        <state_interface name="velocity"/>
-      </joint>
+        <joint name="left_wheel_joint">
+          <command_interface name="velocity">
+            <param name="min">-20.0</param>
+            <param name="max">20.0</param>
+          </command_interface>
+          <state_interface name="position"/>
+          <state_interface name="velocity"/>
+        </joint>
 
-      <joint name="right_wheel_joint">
-        <command_interface name="velocity">
-          <param name="min">-20.0</param>
-          <param name="max">20.0</param>
-        </command_interface>
-        <state_interface name="position"/>
-        <state_interface name="velocity"/>
-      </joint>
-    </ros2_control>
+        <joint name="right_wheel_joint">
+          <command_interface name="velocity">
+            <param name="min">-20.0</param>
+            <param name="max">20.0</param>
+          </command_interface>
+          <state_interface name="position"/>
+          <state_interface name="velocity"/>
+        </joint>
+      </ros2_control>
 
-    <gazebo>
-      <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
-        <ros>
-          <namespace>/${robot_ns}</namespace>
-          <remapping>tf:=/tf</remapping>
-          <remapping>tf_static:=/tf_static</remapping>
-        </ros>
-        <parameters>${controllers_yaml}</parameters>
-      </plugin>
-    </gazebo>
+      <gazebo>
+        <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+          <ros>
+            <namespace>/${robot_ns}</namespace>
+            <remapping>tf:=/tf</remapping>
+            <remapping>tf_static:=/tf_static</remapping>
+          </ros>
+          <parameters>${controllers_yaml}</parameters>
+        </plugin>
+      </gazebo>
+    </xacro:if>
+
+    <!-- Pure Gazebo Harmonic drive plugins (avoids rclcpp context clash with Open-RMF plugins) -->
+    <xacro:if value="${drive_plugin == 'gz_diff_drive'}">
+      <gazebo>
+        <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+          <left_joint>left_wheel_joint</left_joint>
+          <right_joint>right_wheel_joint</right_joint>
+          <wheel_separation>0.44</wheel_separation>
+          <wheel_radius>0.085</wheel_radius>
+          <max_linear_acceleration>1.8</max_linear_acceleration>
+          <min_linear_acceleration>-1.8</min_linear_acceleration>
+          <max_angular_acceleration>2.5</max_angular_acceleration>
+          <min_angular_acceleration>-2.5</min_angular_acceleration>
+          <max_linear_velocity>1.5</max_linear_velocity>
+          <min_linear_velocity>-0.6</min_linear_velocity>
+          <max_angular_velocity>1.8</max_angular_velocity>
+          <min_angular_velocity>-1.8</min_angular_velocity>
+          <odom_publish_frequency>50</odom_publish_frequency>
+          <topic>/${robot_ns}/cmd_vel</topic>
+          <odom_topic>/${robot_ns}/odom</odom_topic>
+          <tf_topic>/${robot_ns}/tf</tf_topic>
+          <frame_id>${robot_ns}/odom</frame_id>
+          <child_frame_id>${robot_ns}/base_footprint</child_frame_id>
+        </plugin>
+
+        <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+          <joint_name>left_wheel_joint</joint_name>
+          <joint_name>right_wheel_joint</joint_name>
+          <topic>/${robot_ns}/joint_states</topic>
+        </plugin>
+      </gazebo>
+    </xacro:if>
 
   </xacro:macro>
 

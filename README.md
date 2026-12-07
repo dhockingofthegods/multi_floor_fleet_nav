@@ -16,7 +16,7 @@ hospital_amr_fleet/
 ├── src/
 │   ├── amr_msgs/              # Custom ROS 2 msgs, srvs, and actions
 │   ├── amr_description/       # Differential-drive AMR URDF/Xacro + 2D/3D LiDAR + 6 sensors
-│   ├── amr_sim_world/         # 3-floor hospital world, glass corridor, passing bays & real elevator
+│   ├── amr_sim_world/         # 3-floor worlds (lightweight hospital & Open-RMF hotel + Fuel)
 │   ├── amr_localization/      # [Stage 1] EKF + slam_toolbox + degeneracy-aware wrapper
 │   ├── amr_relocalization/    # [Stage 2] Shared ONNX MegaLoc + FAISS + LightGlue server
 │   ├── amr_navigation/        # [Stage 1/2] Nav2 (Smac, MPPI, Route, STVL) + Custom BT nodes
@@ -40,7 +40,8 @@ make build
 # 3. Run Stage 0 glass-wall & multi-sensor headless smoke test
 make smoke-test
 
-# 4. Run 3-floor hospital world headless or with Foxglove Bridge (ws://localhost:8765)
-make hospital
+# 4. Run 3-floor worlds (lightweight hospital OR Open-RMF hotel with Fuel assets)
 make hospital-foxglove
+make setup-rmf-hotel       # One-time generate RMF meshes & cache 27 Fuel models (~49 MB)
+make rmf-hotel-foxglove    # Launch Open-RMF 3-floor hotel + Foxglove Bridge (ws://localhost:8765)
 ```

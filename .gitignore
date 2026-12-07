@@ -10,3 +10,6 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 artifacts/
+.gz_fuel_cache/
+src/amr_sim_world/worlds/rmf_hotel_raw.world
+src/amr_sim_world/worlds/rmf_hotel_models/

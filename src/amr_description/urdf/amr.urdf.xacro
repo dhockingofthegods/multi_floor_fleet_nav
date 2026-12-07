@@ -4,6 +4,7 @@
   <xacro:arg name="robot_ns" default="amr_1"/>
   <xacro:arg name="use_sim" default="true"/>
   <xacro:arg name="lidar_mode" default="2d"/>
+  <xacro:arg name="drive_plugin" default="ros2_control"/>
   <xacro:arg name="controllers_yaml" default="$(find amr_description)/config/diff_drive_controllers.yaml"/>
 
   <xacro:property name="ns" value="$(arg robot_ns)"/>
@@ -230,10 +231,10 @@
   <xacro:ultrasonic_link idx="3" y_pos="-0.09" yaw="-0.30"/>
   <xacro:ultrasonic_link idx="4" y_pos="-0.18" yaw="-0.60"/>
 
-  <!-- Attach Gazebo Sensors & ros2_control -->
+  <!-- Attach Gazebo Sensors & Drive Plugin (ros2_control or gz_diff_drive) -->
   <xacro:amr_sensors robot_ns="${ns}" lidar_mode="$(arg lidar_mode)"/>
   <xacro:if value="$(arg use_sim)">
-    <xacro:amr_ros2_control robot_ns="${ns}" controllers_yaml="$(arg controllers_yaml)"/>
+    <xacro:amr_ros2_control robot_ns="${ns}" controllers_yaml="$(arg controllers_yaml)" drive_plugin="$(arg drive_plugin)"/>
   </xacro:if>
 
 </robot>
