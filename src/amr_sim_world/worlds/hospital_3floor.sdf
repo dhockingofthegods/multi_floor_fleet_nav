@@ -1,0 +1,1233 @@
+<?xml version="1.0" ?>
+<sdf version="1.9">
+  <world name="hospital_3floor">
+    <physics name="2ms" type="ignored">
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+    <plugin filename="gz-sim-air-pressure-system" name="gz::sim::systems::AirPressure"/>
+
+    <light type="directional" name="sun">
+      <cast_shadows>false</cast_shadows>
+      <pose>10 -10 25 0 0 0</pose>
+      <diffuse>0.85 0.85 0.85 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.4 0.2 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>200 200</size></plane></geometry>
+          <surface><friction><ode><mu>1.2</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>200 200</size></plane></geometry>
+          <material><ambient>0.78 0.80 0.82 1.0</ambient><diffuse>0.78 0.80 0.82 1.0</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="hospital_floor_1">
+      <static>true</static>
+      <link name="structure_link">
+      <visual name="f1_lobby_n_w_vis">
+        <pose>-3.5000 6.0000 1.4000 0 0 0</pose>
+        <geometry><box><size>5.1600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_lobby_n_w_col">
+        <pose>-3.5000 6.0000 1.4000 0 0 0</pose>
+        <geometry><box><size>5.1600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_lobby_n_e_vis">
+        <pose>3.5000 6.0000 1.4000 0 0 0</pose>
+        <geometry><box><size>5.1600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_lobby_n_e_col">
+        <pose>3.5000 6.0000 1.4000 0 0 0</pose>
+        <geometry><box><size>5.1600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_lobby_s_vis">
+        <pose>0.0000 -10.0000 1.4000 0 0 0</pose>
+        <geometry><box><size>12.1600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_lobby_s_col">
+        <pose>0.0000 -10.0000 1.4000 0 0 0</pose>
+        <geometry><box><size>12.1600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_lobby_e_n_vis">
+        <pose>6.0000 3.9000 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 4.3600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_lobby_e_n_col">
+        <pose>6.0000 3.9000 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 4.3600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_lobby_e_m_vis">
+        <pose>6.0000 -4.5000 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 5.5600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_lobby_e_m_col">
+        <pose>6.0000 -4.5000 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 5.5600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_lobby_e_s_vis">
+        <pose>6.0000 -9.8000 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 0.5600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_lobby_e_s_col">
+        <pose>6.0000 -9.8000 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 0.5600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_lobby_w_n_vis">
+        <pose>-6.0000 3.3100 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 5.5400 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_lobby_w_n_col">
+        <pose>-6.0000 3.3100 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 5.5400 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_lobby_w_s_vis">
+        <pose>-6.0000 -5.3100 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 9.5400 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_lobby_w_s_col">
+        <pose>-6.0000 -5.3100 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 9.5400 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_corr60_s_vis">
+        <pose>36.0000 -1.8000 1.4000 0 0 0</pose>
+        <geometry><box><size>60.1600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_corr60_s_col">
+        <pose>36.0000 -1.8000 1.4000 0 0 0</pose>
+        <geometry><box><size>60.1600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_corr60_n1_vis">
+        <pose>15.5000 1.8000 1.4000 0 0 0</pose>
+        <geometry><box><size>19.1600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_corr60_n1_col">
+        <pose>15.5000 1.8000 1.4000 0 0 0</pose>
+        <geometry><box><size>19.1600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_glass_15m_vis">
+        <pose>32.5000 1.8000 1.4000 0 0 0</pose>
+        <geometry><box><size>15.0600 0.0600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.28 0.75 0.95 0.35</ambient>
+          <diffuse>0.28 0.75 0.95 0.35</diffuse>
+        </material>
+        <visibility_flags>2</visibility_flags>
+      </visual>
+      <collision name="f1_glass_15m_col">
+        <pose>32.5000 1.8000 1.4000 0 0 0</pose>
+        <geometry><box><size>15.0600 0.0600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_corr60_n2_vis">
+        <pose>53.0000 1.8000 1.4000 0 0 0</pose>
+        <geometry><box><size>26.1600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_corr60_n2_col">
+        <pose>53.0000 1.8000 1.4000 0 0 0</pose>
+        <geometry><box><size>26.1600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_atrium_n_vis">
+        <pose>32.5000 6.5000 1.4000 0 0 0</pose>
+        <geometry><box><size>17.1600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_atrium_n_col">
+        <pose>32.5000 6.5000 1.4000 0 0 0</pose>
+        <geometry><box><size>17.1600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_atrium_w_vis">
+        <pose>24.0000 4.1500 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 4.8600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_atrium_w_col">
+        <pose>24.0000 4.1500 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 4.8600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_atrium_e_vis">
+        <pose>41.0000 4.1500 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 4.8600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_atrium_e_col">
+        <pose>41.0000 4.1500 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 4.8600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_turn_n_entry_vis">
+        <pose>66.0000 2.9000 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 2.3600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_turn_n_entry_col">
+        <pose>66.0000 2.9000 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 2.3600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_turn_s_entry_vis">
+        <pose>66.0000 -2.9000 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 2.3600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_turn_s_entry_col">
+        <pose>66.0000 -2.9000 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 2.3600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_turn_n_vis">
+        <pose>69.0000 4.0000 1.4000 0 0 0</pose>
+        <geometry><box><size>6.1600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_turn_n_col">
+        <pose>69.0000 4.0000 1.4000 0 0 0</pose>
+        <geometry><box><size>6.1600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_turn_s_vis">
+        <pose>69.0000 -4.0000 1.4000 0 0 0</pose>
+        <geometry><box><size>6.1600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_turn_s_col">
+        <pose>69.0000 -4.0000 1.4000 0 0 0</pose>
+        <geometry><box><size>6.1600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_turn_e_vis">
+        <pose>72.0000 0.0000 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 8.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_turn_e_col">
+        <pose>72.0000 0.0000 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 8.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_semi_n_vis">
+        <pose>21.0000 -7.2000 1.4000 0 0 0</pose>
+        <geometry><box><size>30.1600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_semi_n_col">
+        <pose>21.0000 -7.2000 1.4000 0 0 0</pose>
+        <geometry><box><size>30.1600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_semi_s_vis">
+        <pose>21.0000 -9.6000 1.4000 0 0 0</pose>
+        <geometry><box><size>30.1600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_semi_s_col">
+        <pose>21.0000 -9.6000 1.4000 0 0 0</pose>
+        <geometry><box><size>30.1600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_semi_e_vis">
+        <pose>36.0000 -8.4000 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 2.5600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_semi_e_col">
+        <pose>36.0000 -8.4000 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 2.5600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_flt_n1_vis">
+        <pose>-9.2500 0.6200 1.4000 0 0 0</pose>
+        <geometry><box><size>6.6600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_flt_n1_col">
+        <pose>-9.2500 0.6200 1.4000 0 0 0</pose>
+        <geometry><box><size>6.6600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_bayA_e_vis">
+        <pose>-12.5000 1.3100 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 1.5400 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_bayA_e_col">
+        <pose>-12.5000 1.3100 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 1.5400 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_bayA_n_vis">
+        <pose>-14.0000 2.0000 1.4000 0 0 0</pose>
+        <geometry><box><size>3.1600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_bayA_n_col">
+        <pose>-14.0000 2.0000 1.4000 0 0 0</pose>
+        <geometry><box><size>3.1600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_bayA_w_vis">
+        <pose>-15.5000 1.3100 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 1.5400 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_bayA_w_col">
+        <pose>-15.5000 1.3100 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 1.5400 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_flt_n2_vis">
+        <pose>-23.3700 0.6200 1.4000 0 0 0</pose>
+        <geometry><box><size>15.9000 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_flt_n2_col">
+        <pose>-23.3700 0.6200 1.4000 0 0 0</pose>
+        <geometry><box><size>15.9000 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_bayA_marker_vis">
+        <pose>-14.0000 1.3100 0.0040 0 0 0</pose>
+        <geometry><box><size>2.6000 1.1000 0.0080</size></box></geometry>
+        <material>
+          <ambient>0.18 0.68 0.45 0.6</ambient>
+          <diffuse>0.18 0.68 0.45 0.6</diffuse>
+        </material>
+      </visual>
+      <visual name="f1_flt_s1_vis">
+        <pose>-14.2500 -0.6200 1.4000 0 0 0</pose>
+        <geometry><box><size>16.6600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_flt_s1_col">
+        <pose>-14.2500 -0.6200 1.4000 0 0 0</pose>
+        <geometry><box><size>16.6600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_bayB_e_vis">
+        <pose>-22.5000 -1.3100 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 1.5400 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_bayB_e_col">
+        <pose>-22.5000 -1.3100 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 1.5400 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_bayB_s_vis">
+        <pose>-24.0000 -2.0000 1.4000 0 0 0</pose>
+        <geometry><box><size>3.1600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_bayB_s_col">
+        <pose>-24.0000 -2.0000 1.4000 0 0 0</pose>
+        <geometry><box><size>3.1600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_bayB_w_vis">
+        <pose>-25.5000 -1.3100 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 1.5400 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_bayB_w_col">
+        <pose>-25.5000 -1.3100 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 1.5400 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_flt_s2_vis">
+        <pose>-27.7500 -0.6200 1.4000 0 0 0</pose>
+        <geometry><box><size>4.6600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_flt_s2_col">
+        <pose>-27.7500 -0.6200 1.4000 0 0 0</pose>
+        <geometry><box><size>4.6600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_bayB_marker_vis">
+        <pose>-24.0000 -1.3100 0.0040 0 0 0</pose>
+        <geometry><box><size>2.6000 1.1000 0.0080</size></box></geometry>
+        <material>
+          <ambient>0.18 0.68 0.45 0.6</ambient>
+          <diffuse>0.18 0.68 0.45 0.6</diffuse>
+        </material>
+      </visual>
+      <visual name="f1_flt_l_w_vis">
+        <pose>-31.2400 -5.6900 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 12.7800 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_flt_l_w_col">
+        <pose>-31.2400 -5.6900 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 12.7800 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_flt_l_e_vis">
+        <pose>-30.0000 -6.3100 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 11.5400 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_flt_l_e_col">
+        <pose>-30.0000 -6.3100 1.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 11.5400 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_flt_l_s_vis">
+        <pose>-30.6200 -12.0000 1.4000 0 0 0</pose>
+        <geometry><box><size>1.4000 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f1_flt_l_s_col">
+        <pose>-30.6200 -12.0000 1.4000 0 0 0</pose>
+        <geometry><box><size>1.4000 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f1_badge_1_vis">
+        <pose>0.0000 -5.8500 1.5000 0 0 0</pose>
+        <geometry><box><size>0.1400 0.0500 0.9000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      </link>
+    </model>
+    <model name="semistatic_bed_1">
+      <static>true</static>
+      <pose>15.0000 -7.9000 0.4250 0 0 0</pose>
+      <link name="body">
+        <visual name="vis">
+          <geometry><box><size>2.1000 1.3000 0.8500</size></box></geometry>
+          <material><ambient>0.25 0.45 0.70 1.0</ambient><diffuse>0.25 0.45 0.70 1.0</diffuse></material>
+        </visual>
+        <collision name="col">
+          <geometry><box><size>2.1000 1.3000 0.8500</size></box></geometry>
+        </collision>
+      </link>
+    </model>
+    <model name="semistatic_cart_1">
+      <static>true</static>
+      <pose>22.0000 -8.8500 0.4500 0 0 0</pose>
+      <link name="body">
+        <visual name="vis">
+          <geometry><box><size>1.2000 0.9000 0.9000</size></box></geometry>
+          <material><ambient>0.55 0.58 0.62 1.0</ambient><diffuse>0.55 0.58 0.62 1.0</diffuse></material>
+        </visual>
+        <collision name="col">
+          <geometry><box><size>1.2000 0.9000 0.9000</size></box></geometry>
+        </collision>
+      </link>
+    </model>
+    <model name="semistatic_cart_2">
+      <static>true</static>
+      <pose>28.0000 -7.9500 0.4500 0 0 0</pose>
+      <link name="body">
+        <visual name="vis">
+          <geometry><box><size>1.2000 1.1000 0.9000</size></box></geometry>
+          <material><ambient>0.55 0.58 0.62 1.0</ambient><diffuse>0.55 0.58 0.62 1.0</diffuse></material>
+        </visual>
+        <collision name="col">
+          <geometry><box><size>1.2000 1.1000 0.9000</size></box></geometry>
+        </collision>
+      </link>
+    </model>
+
+    <model name="hospital_floor_2">
+      <static>true</static>
+      <link name="structure_link">
+      <visual name="f2_lobby_slab_vis">
+        <pose>0.0000 0.0100 3.9000 0 0 0</pose>
+        <geometry><box><size>12.1600 12.1800 0.2000</size></box></geometry>
+        <material>
+          <ambient>0.76 0.81 0.83 1.0</ambient>
+          <diffuse>0.76 0.81 0.83 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f2_lobby_slab_col">
+        <pose>0.0000 0.0100 3.9000 0 0 0</pose>
+        <geometry><box><size>12.1600 12.1800 0.2000</size></box></geometry>
+      </collision>
+      <visual name="f2_east_slab_vis">
+        <pose>14.0800 0.0000 3.9000 0 0 0</pose>
+        <geometry><box><size>16.0000 3.7600 0.2000</size></box></geometry>
+        <material>
+          <ambient>0.76 0.81 0.83 1.0</ambient>
+          <diffuse>0.76 0.81 0.83 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f2_east_slab_col">
+        <pose>14.0800 0.0000 3.9000 0 0 0</pose>
+        <geometry><box><size>16.0000 3.7600 0.2000</size></box></geometry>
+      </collision>
+      <visual name="f2_west_slab_vis">
+        <pose>-14.0800 0.0000 3.9000 0 0 0</pose>
+        <geometry><box><size>16.0000 3.7600 0.2000</size></box></geometry>
+        <material>
+          <ambient>0.76 0.81 0.83 1.0</ambient>
+          <diffuse>0.76 0.81 0.83 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f2_west_slab_col">
+        <pose>-14.0800 0.0000 3.9000 0 0 0</pose>
+        <geometry><box><size>16.0000 3.7600 0.2000</size></box></geometry>
+      </collision>
+      <visual name="f2_lobby_n_w_vis">
+        <pose>-3.5000 6.0000 5.4000 0 0 0</pose>
+        <geometry><box><size>5.1600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f2_lobby_n_w_col">
+        <pose>-3.5000 6.0000 5.4000 0 0 0</pose>
+        <geometry><box><size>5.1600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f2_lobby_n_e_vis">
+        <pose>3.5000 6.0000 5.4000 0 0 0</pose>
+        <geometry><box><size>5.1600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f2_lobby_n_e_col">
+        <pose>3.5000 6.0000 5.4000 0 0 0</pose>
+        <geometry><box><size>5.1600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f2_lobby_s_vis">
+        <pose>0.0000 -6.0000 5.4000 0 0 0</pose>
+        <geometry><box><size>12.1600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f2_lobby_s_col">
+        <pose>0.0000 -6.0000 5.4000 0 0 0</pose>
+        <geometry><box><size>12.1600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f2_lobby_e_n_vis">
+        <pose>6.0000 3.9000 5.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 4.3600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f2_lobby_e_n_col">
+        <pose>6.0000 3.9000 5.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 4.3600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f2_lobby_e_s_vis">
+        <pose>6.0000 -3.9000 5.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 4.3600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f2_lobby_e_s_col">
+        <pose>6.0000 -3.9000 5.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 4.3600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f2_lobby_w_n_vis">
+        <pose>-6.0000 3.9000 5.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 4.3600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f2_lobby_w_n_col">
+        <pose>-6.0000 3.9000 5.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 4.3600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f2_lobby_w_s_vis">
+        <pose>-6.0000 -3.9000 5.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 4.3600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f2_lobby_w_s_col">
+        <pose>-6.0000 -3.9000 5.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 4.3600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f2_east_n_vis">
+        <pose>14.0000 1.8000 5.4000 0 0 0</pose>
+        <geometry><box><size>16.1600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f2_east_n_col">
+        <pose>14.0000 1.8000 5.4000 0 0 0</pose>
+        <geometry><box><size>16.1600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f2_east_s_vis">
+        <pose>14.0000 -1.8000 5.4000 0 0 0</pose>
+        <geometry><box><size>16.1600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f2_east_s_col">
+        <pose>14.0000 -1.8000 5.4000 0 0 0</pose>
+        <geometry><box><size>16.1600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f2_east_end_vis">
+        <pose>22.0000 0.0000 5.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 3.7600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f2_east_end_col">
+        <pose>22.0000 0.0000 5.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 3.7600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f2_west_n_vis">
+        <pose>-14.0000 1.8000 5.4000 0 0 0</pose>
+        <geometry><box><size>16.1600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f2_west_n_col">
+        <pose>-14.0000 1.8000 5.4000 0 0 0</pose>
+        <geometry><box><size>16.1600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f2_west_s_vis">
+        <pose>-14.0000 -1.8000 5.4000 0 0 0</pose>
+        <geometry><box><size>16.1600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f2_west_s_col">
+        <pose>-14.0000 -1.8000 5.4000 0 0 0</pose>
+        <geometry><box><size>16.1600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f2_west_end_vis">
+        <pose>-22.0000 0.0000 5.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 3.7600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f2_west_end_col">
+        <pose>-22.0000 0.0000 5.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 3.7600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f2_stripe_s_vis">
+        <pose>0.0000 -5.8900 5.2000 0 0 0</pose>
+        <geometry><box><size>11.6000 0.0300 0.3500</size></box></geometry>
+        <material>
+          <ambient>0.05 0.65 0.75 1.0</ambient>
+          <diffuse>0.05 0.65 0.75 1.0</diffuse>
+        </material>
+      </visual>
+      <visual name="f2_stripe_e_vis">
+        <pose>5.8900 3.9000 5.2000 0 0 0</pose>
+        <geometry><box><size>0.0300 3.8000 0.3500</size></box></geometry>
+        <material>
+          <ambient>0.05 0.65 0.75 1.0</ambient>
+          <diffuse>0.05 0.65 0.75 1.0</diffuse>
+        </material>
+      </visual>
+      <visual name="f2_stripe_w_vis">
+        <pose>-5.8900 3.9000 5.2000 0 0 0</pose>
+        <geometry><box><size>0.0300 3.8000 0.3500</size></box></geometry>
+        <material>
+          <ambient>0.05 0.65 0.75 1.0</ambient>
+          <diffuse>0.05 0.65 0.75 1.0</diffuse>
+        </material>
+      </visual>
+      <visual name="f2_pillar_l_vis">
+        <pose>-2.8000 2.6000 5.2000 0 0 0</pose>
+        <geometry><box><size>0.2800 0.2800 2.4000</size></box></geometry>
+        <material>
+          <ambient>0.05 0.65 0.75 1.0</ambient>
+          <diffuse>0.05 0.65 0.75 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f2_pillar_l_col">
+        <pose>-2.8000 2.6000 5.2000 0 0 0</pose>
+        <geometry><box><size>0.2800 0.2800 2.4000</size></box></geometry>
+      </collision>
+      <visual name="f2_pillar_r_vis">
+        <pose>2.8000 2.6000 5.2000 0 0 0</pose>
+        <geometry><box><size>0.2800 0.2800 2.4000</size></box></geometry>
+        <material>
+          <ambient>0.05 0.65 0.75 1.0</ambient>
+          <diffuse>0.05 0.65 0.75 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f2_pillar_r_col">
+        <pose>2.8000 2.6000 5.2000 0 0 0</pose>
+        <geometry><box><size>0.2800 0.2800 2.4000</size></box></geometry>
+      </collision>
+      <visual name="f2_roman_0_vis">
+        <pose>-0.2500 -5.8600 5.8500 0 0 0</pose>
+        <geometry><box><size>0.1400 0.0400 0.7000</size></box></geometry>
+        <material>
+          <ambient>0.05 0.65 0.75 1.0</ambient>
+          <diffuse>0.05 0.65 0.75 1.0</diffuse>
+        </material>
+      </visual>
+      <visual name="f2_roman_1_vis">
+        <pose>0.2500 -5.8600 5.8500 0 0 0</pose>
+        <geometry><box><size>0.1400 0.0400 0.7000</size></box></geometry>
+        <material>
+          <ambient>0.05 0.65 0.75 1.0</ambient>
+          <diffuse>0.05 0.65 0.75 1.0</diffuse>
+        </material>
+      </visual>
+      </link>
+    </model>
+
+    <model name="hospital_floor_3">
+      <static>true</static>
+      <link name="structure_link">
+      <visual name="f3_lobby_slab_vis">
+        <pose>0.0000 0.0100 7.9000 0 0 0</pose>
+        <geometry><box><size>12.1600 12.1800 0.2000</size></box></geometry>
+        <material>
+          <ambient>0.82 0.80 0.77 1.0</ambient>
+          <diffuse>0.82 0.80 0.77 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f3_lobby_slab_col">
+        <pose>0.0000 0.0100 7.9000 0 0 0</pose>
+        <geometry><box><size>12.1600 12.1800 0.2000</size></box></geometry>
+      </collision>
+      <visual name="f3_east_slab_vis">
+        <pose>14.0800 0.0000 7.9000 0 0 0</pose>
+        <geometry><box><size>16.0000 3.7600 0.2000</size></box></geometry>
+        <material>
+          <ambient>0.82 0.80 0.77 1.0</ambient>
+          <diffuse>0.82 0.80 0.77 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f3_east_slab_col">
+        <pose>14.0800 0.0000 7.9000 0 0 0</pose>
+        <geometry><box><size>16.0000 3.7600 0.2000</size></box></geometry>
+      </collision>
+      <visual name="f3_west_slab_vis">
+        <pose>-14.0800 0.0000 7.9000 0 0 0</pose>
+        <geometry><box><size>16.0000 3.7600 0.2000</size></box></geometry>
+        <material>
+          <ambient>0.82 0.80 0.77 1.0</ambient>
+          <diffuse>0.82 0.80 0.77 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f3_west_slab_col">
+        <pose>-14.0800 0.0000 7.9000 0 0 0</pose>
+        <geometry><box><size>16.0000 3.7600 0.2000</size></box></geometry>
+      </collision>
+      <visual name="f3_lobby_n_w_vis">
+        <pose>-3.5000 6.0000 9.4000 0 0 0</pose>
+        <geometry><box><size>5.1600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f3_lobby_n_w_col">
+        <pose>-3.5000 6.0000 9.4000 0 0 0</pose>
+        <geometry><box><size>5.1600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f3_lobby_n_e_vis">
+        <pose>3.5000 6.0000 9.4000 0 0 0</pose>
+        <geometry><box><size>5.1600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f3_lobby_n_e_col">
+        <pose>3.5000 6.0000 9.4000 0 0 0</pose>
+        <geometry><box><size>5.1600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f3_lobby_s_vis">
+        <pose>0.0000 -6.0000 9.4000 0 0 0</pose>
+        <geometry><box><size>12.1600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f3_lobby_s_col">
+        <pose>0.0000 -6.0000 9.4000 0 0 0</pose>
+        <geometry><box><size>12.1600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f3_lobby_e_n_vis">
+        <pose>6.0000 3.9000 9.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 4.3600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f3_lobby_e_n_col">
+        <pose>6.0000 3.9000 9.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 4.3600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f3_lobby_e_s_vis">
+        <pose>6.0000 -3.9000 9.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 4.3600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f3_lobby_e_s_col">
+        <pose>6.0000 -3.9000 9.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 4.3600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f3_lobby_w_n_vis">
+        <pose>-6.0000 3.9000 9.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 4.3600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f3_lobby_w_n_col">
+        <pose>-6.0000 3.9000 9.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 4.3600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f3_lobby_w_s_vis">
+        <pose>-6.0000 -3.9000 9.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 4.3600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f3_lobby_w_s_col">
+        <pose>-6.0000 -3.9000 9.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 4.3600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f3_east_n_vis">
+        <pose>14.0000 1.8000 9.4000 0 0 0</pose>
+        <geometry><box><size>16.1600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f3_east_n_col">
+        <pose>14.0000 1.8000 9.4000 0 0 0</pose>
+        <geometry><box><size>16.1600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f3_east_s_vis">
+        <pose>14.0000 -1.8000 9.4000 0 0 0</pose>
+        <geometry><box><size>16.1600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f3_east_s_col">
+        <pose>14.0000 -1.8000 9.4000 0 0 0</pose>
+        <geometry><box><size>16.1600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f3_east_end_vis">
+        <pose>22.0000 0.0000 9.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 3.7600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f3_east_end_col">
+        <pose>22.0000 0.0000 9.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 3.7600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f3_west_n_vis">
+        <pose>-14.0000 1.8000 9.4000 0 0 0</pose>
+        <geometry><box><size>16.1600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f3_west_n_col">
+        <pose>-14.0000 1.8000 9.4000 0 0 0</pose>
+        <geometry><box><size>16.1600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f3_west_s_vis">
+        <pose>-14.0000 -1.8000 9.4000 0 0 0</pose>
+        <geometry><box><size>16.1600 0.1600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f3_west_s_col">
+        <pose>-14.0000 -1.8000 9.4000 0 0 0</pose>
+        <geometry><box><size>16.1600 0.1600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f3_west_end_vis">
+        <pose>-22.0000 0.0000 9.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 3.7600 2.8000</size></box></geometry>
+        <material>
+          <ambient>0.86 0.88 0.90 1.0</ambient>
+          <diffuse>0.86 0.88 0.90 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f3_west_end_col">
+        <pose>-22.0000 0.0000 9.4000 0 0 0</pose>
+        <geometry><box><size>0.1600 3.7600 2.8000</size></box></geometry>
+      </collision>
+      <visual name="f3_stripe_s_vis">
+        <pose>0.0000 -5.8900 9.2000 0 0 0</pose>
+        <geometry><box><size>11.6000 0.0300 0.3500</size></box></geometry>
+        <material>
+          <ambient>0.90 0.45 0.08 1.0</ambient>
+          <diffuse>0.90 0.45 0.08 1.0</diffuse>
+        </material>
+      </visual>
+      <visual name="f3_stripe_e_vis">
+        <pose>5.8900 3.9000 9.2000 0 0 0</pose>
+        <geometry><box><size>0.0300 3.8000 0.3500</size></box></geometry>
+        <material>
+          <ambient>0.90 0.45 0.08 1.0</ambient>
+          <diffuse>0.90 0.45 0.08 1.0</diffuse>
+        </material>
+      </visual>
+      <visual name="f3_stripe_w_vis">
+        <pose>-5.8900 3.9000 9.2000 0 0 0</pose>
+        <geometry><box><size>0.0300 3.8000 0.3500</size></box></geometry>
+        <material>
+          <ambient>0.90 0.45 0.08 1.0</ambient>
+          <diffuse>0.90 0.45 0.08 1.0</diffuse>
+        </material>
+      </visual>
+      <visual name="f3_pillar_l_vis">
+        <pose>-2.8000 2.6000 9.2000 0 0 0</pose>
+        <geometry><box><size>0.2800 0.2800 2.4000</size></box></geometry>
+        <material>
+          <ambient>0.90 0.45 0.08 1.0</ambient>
+          <diffuse>0.90 0.45 0.08 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f3_pillar_l_col">
+        <pose>-2.8000 2.6000 9.2000 0 0 0</pose>
+        <geometry><box><size>0.2800 0.2800 2.4000</size></box></geometry>
+      </collision>
+      <visual name="f3_pillar_r_vis">
+        <pose>2.8000 2.6000 9.2000 0 0 0</pose>
+        <geometry><box><size>0.2800 0.2800 2.4000</size></box></geometry>
+        <material>
+          <ambient>0.90 0.45 0.08 1.0</ambient>
+          <diffuse>0.90 0.45 0.08 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="f3_pillar_r_col">
+        <pose>2.8000 2.6000 9.2000 0 0 0</pose>
+        <geometry><box><size>0.2800 0.2800 2.4000</size></box></geometry>
+      </collision>
+      <visual name="f3_roman_0_vis">
+        <pose>-0.4500 -5.8600 9.8500 0 0 0</pose>
+        <geometry><box><size>0.1400 0.0400 0.7000</size></box></geometry>
+        <material>
+          <ambient>0.90 0.45 0.08 1.0</ambient>
+          <diffuse>0.90 0.45 0.08 1.0</diffuse>
+        </material>
+      </visual>
+      <visual name="f3_roman_1_vis">
+        <pose>0.0000 -5.8600 9.8500 0 0 0</pose>
+        <geometry><box><size>0.1400 0.0400 0.7000</size></box></geometry>
+        <material>
+          <ambient>0.90 0.45 0.08 1.0</ambient>
+          <diffuse>0.90 0.45 0.08 1.0</diffuse>
+        </material>
+      </visual>
+      <visual name="f3_roman_2_vis">
+        <pose>0.4500 -5.8600 9.8500 0 0 0</pose>
+        <geometry><box><size>0.1400 0.0400 0.7000</size></box></geometry>
+        <material>
+          <ambient>0.90 0.45 0.08 1.0</ambient>
+          <diffuse>0.90 0.45 0.08 1.0</diffuse>
+        </material>
+      </visual>
+      </link>
+    </model>
+
+    <model name="hospital_elevator">
+      <static>false</static>
+      <pose>0 0 0 0 0 0</pose>
+
+      <link name="shaft_base">
+        <inertial><mass>1000.0</mass><inertia><ixx>100</ixx><iyy>100</iyy><izz>100</izz></inertia></inertial>
+        <visual name="shaft_back_vis">
+          <pose>0.0 8.70 5.5 0 0 0</pose>
+          <geometry><box><size>2.80 0.16 11.2</size></box></geometry>
+          <material><ambient>0.40 0.42 0.45 1.0</ambient><diffuse>0.40 0.42 0.45 1.0</diffuse></material>
+        </visual>
+        <visual name="shaft_west_vis">
+          <pose>-1.38 7.38 5.5 0 0 0</pose>
+          <geometry><box><size>0.12 2.65 11.2</size></box></geometry>
+          <material><ambient>0.40 0.42 0.45 0.35</ambient><diffuse>0.40 0.42 0.45 0.35</diffuse></material>
+        </visual>
+      </link>
+
+      <joint name="shaft_fixed_world" type="fixed">
+        <parent>world</parent>
+        <child>shaft_base</child>
+      </joint>
+
+      <link name="cabin_link">
+        <gravity>false</gravity>
+        <inertial>
+          <mass>200.0</mass>
+          <inertia><ixx>80.0</ixx><iyy>80.0</iyy><izz>80.0</izz></inertia>
+        </inertial>
+        <!-- Cabin floor top flush at z=0.000 when lift_joint=0.0, reaches y=6.115 (1.5 cm from lobby y=6.10) -->
+        <visual name="cabin_floor_vis">
+          <pose>0.0 7.30 -0.08 0 0 0</pose>
+          <geometry><box><size>2.30 2.37 0.16</size></box></geometry>
+          <material><ambient>0.28 0.30 0.34 1.0</ambient><diffuse>0.28 0.30 0.34 1.0</diffuse></material>
+        </visual>
+        <collision name="cabin_floor_col">
+          <pose>0.0 7.30 -0.08 0 0 0</pose>
+          <geometry><box><size>2.30 2.37 0.16</size></box></geometry>
+          <surface><friction><ode><mu>1.2</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+
+        <!-- Cabin West wall (starts at y=6.17 to clear sliding door pocket at y=6.135) -->
+        <visual name="cabin_west_vis">
+          <pose>-1.20 7.335 1.25 0 0 0</pose>
+          <geometry><box><size>0.10 2.33 2.50</size></box></geometry>
+          <material><ambient>0.35 0.38 0.42 1.0</ambient><diffuse>0.35 0.38 0.42 1.0</diffuse></material>
+        </visual>
+        <collision name="cabin_west_col">
+          <pose>-1.20 7.335 1.25 0 0 0</pose>
+          <geometry><box><size>0.10 2.33 2.50</size></box></geometry>
+        </collision>
+
+        <!-- Cabin East wall (starts at y=6.17 to clear sliding door pocket at y=6.135) -->
+        <visual name="cabin_east_vis">
+          <pose>1.20 7.335 1.25 0 0 0</pose>
+          <geometry><box><size>0.10 2.33 2.50</size></box></geometry>
+          <material><ambient>0.35 0.38 0.42 1.0</ambient><diffuse>0.35 0.38 0.42 1.0</diffuse></material>
+        </visual>
+        <collision name="cabin_east_col">
+          <pose>1.20 7.335 1.25 0 0 0</pose>
+          <geometry><box><size>0.10 2.33 2.50</size></box></geometry>
+        </collision>
+
+        <!-- Cabin North back wall -->
+        <visual name="cabin_north_vis">
+          <pose>0.0 8.535 1.25 0 0 0</pose>
+          <geometry><box><size>2.50 0.10 2.50</size></box></geometry>
+          <material><ambient>0.35 0.38 0.42 1.0</ambient><diffuse>0.35 0.38 0.42 1.0</diffuse></material>
+        </visual>
+        <collision name="cabin_north_col">
+          <pose>0.0 8.535 1.25 0 0 0</pose>
+          <geometry><box><size>2.50 0.10 2.50</size></box></geometry>
+        </collision>
+
+        <!-- Cabin Roof (y in [6.185, 8.515] clears lobby walls y<=6.08 and floor slabs y<=6.10) -->
+        <visual name="cabin_roof_vis">
+          <pose>0.0 7.35 2.55 0 0 0</pose>
+          <geometry><box><size>2.50 2.33 0.10</size></box></geometry>
+          <material><ambient>0.35 0.38 0.42 1.0</ambient><diffuse>0.35 0.38 0.42 1.0</diffuse></material>
+        </visual>
+        <collision name="cabin_roof_col">
+          <pose>0.0 7.35 2.55 0 0 0</pose>
+          <geometry><box><size>2.50 2.33 0.10</size></box></geometry>
+        </collision>
+      </link>
+
+      <joint name="lift_joint" type="prismatic">
+        <parent>shaft_base</parent>
+        <child>cabin_link</child>
+        <axis>
+          <xyz>0 0 1</xyz>
+          <limit>
+            <lower>-0.05</lower>
+            <upper>8.05</upper>
+            <effort>50000</effort>
+            <velocity>1.5</velocity>
+          </limit>
+        </axis>
+      </joint>
+
+      <link name="door_link">
+        <gravity>false</gravity>
+        <inertial>
+          <mass>20.0</mass>
+          <inertia><ixx>5.0</ixx><iyy>5.0</iyy><izz>5.0</izz></inertia>
+        </inertial>
+        <visual name="door_vis">
+          <pose>0.0 6.135 1.15 0 0 0</pose>
+          <geometry><box><size>1.98 0.03 2.30</size></box></geometry>
+          <material><ambient>0.60 0.66 0.72 0.92</ambient><diffuse>0.60 0.66 0.72 0.92</diffuse></material>
+        </visual>
+        <collision name="door_col">
+          <pose>0.0 6.135 1.15 0 0 0</pose>
+          <geometry><box><size>1.98 0.03 2.30</size></box></geometry>
+        </collision>
+      </link>
+
+      <joint name="door_joint" type="prismatic">
+        <parent>cabin_link</parent>
+        <child>door_link</child>
+        <axis>
+          <xyz>1 0 0</xyz>
+          <limit>
+            <lower>-0.05</lower>
+            <upper>1.95</upper>
+            <effort>2000</effort>
+            <velocity>1.5</velocity>
+          </limit>
+        </axis>
+      </joint>
+
+      <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+        <joint_name>lift_joint</joint_name>
+        <topic>/elevator/lift/cmd_pos</topic>
+        <use_velocity_commands>true</use_velocity_commands>
+        <p_gain>2.5</p_gain>
+        <cmd_max>1.2</cmd_max>
+        <cmd_min>-1.2</cmd_min>
+        <initial_position>0.0</initial_position>
+      </plugin>
+
+      <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+        <joint_name>door_joint</joint_name>
+        <topic>/elevator/door/cmd_pos</topic>
+        <use_velocity_commands>true</use_velocity_commands>
+        <p_gain>4.0</p_gain>
+        <cmd_max>1.2</cmd_max>
+        <cmd_min>-1.2</cmd_min>
+        <initial_position>0.0</initial_position>
+      </plugin>
+
+      <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+        <joint_name>lift_joint</joint_name>
+        <joint_name>door_joint</joint_name>
+        <topic>/elevator/joint_states</topic>
+      </plugin>
+    </model>
+
+  </world>
+</sdf>

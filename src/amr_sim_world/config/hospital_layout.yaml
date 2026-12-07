@@ -1,0 +1,41 @@
+floors:
+  floor_1:
+    id: 1
+    z_m: 0.0
+    visual_theme: "neutral"
+  floor_2:
+    id: 2
+    z_m: 4.0
+    visual_theme: "teal_roman_ii"
+  floor_3:
+    id: 3
+    z_m: 8.0
+    visual_theme: "amber_roman_iii"
+
+elevator:
+  shaft_center: [0.0, 7.30]
+  lobby_entry: [0.0, 4.80]
+  cabin_wait_pose: [0.0, 7.30]
+  door_open_pos: 1.85
+  door_closed_pos: 0.0
+
+zones:
+  corridor_60m:
+    floor: 1
+    x_range: [6.0, 66.0]
+    y_range: [-1.8, 1.8]
+    glass_x_range: [25.0, 40.0]
+    glass_y: 1.8
+  semistatic_wing:
+    floor: 1
+    x_range: [6.0, 36.0]
+    y_range: [-9.6, -7.2]
+    obstacles: ["semistatic_bed_1", "semistatic_cart_1", "semistatic_cart_2"]
+  fleet_single_lane:
+    floor: 1
+    x_range: [-30.0, -6.0]
+    y_range: [-0.62, 0.62]
+    passing_bay_a: [-14.0, 1.31]
+    passing_bay_b: [-24.0, -1.31]
+    blind_l_corner: [-30.62, 0.0]
+    blind_l_south_end: [-30.62, -11.0]
