@@ -116,13 +116,14 @@ jobs:
             }
           done
 
-      - name: Validate URDF/Xacro expansion
+      - name: Validate URDF/Xacro expansion (2D & 3D LiDAR)
         shell: bash
         run: |
           set -e
           source /opt/ros/jazzy/setup.bash
           source install/setup.bash
-          xacro src/amr_description/urdf/amr.urdf.xacro robot_ns:=amr_1 | check_urdf -
+          xacro src/amr_description/urdf/amr.urdf.xacro robot_ns:=amr_1 lidar_mode:=2d | check_urdf -
+          xacro src/amr_description/urdf/amr.urdf.xacro robot_ns:=amr_1 lidar_mode:=3d | check_urdf -
 
       - name: Run colcon tests
         shell: bash
@@ -130,5 +131,5 @@ jobs:
           set -e
           source /opt/ros/jazzy/setup.bash
           source install/setup.bash
-          colcon test --packages-select amr_msgs amr_description
+          colcon test --packages-select amr_msgs amr_description amr_sim_world
           colcon test-result --verbose

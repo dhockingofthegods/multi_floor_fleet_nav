@@ -8,7 +8,7 @@ DOCKER_RUN_FLAGS := --rm \
 	--shm-size=2g \
 	-v $(WS_DIR):/ws
 
-.PHONY: docker-build docker-build-vn shell build smoke-test foxglove clean
+.PHONY: docker-build docker-build-vn shell build smoke-test foxglove hospital hospital-foxglove clean
 
 docker-build:
 	DOCKER_BUILDKIT=1 docker build --network=host -t $(IMAGE_NAME) -f docker/Dockerfile docker/
@@ -33,6 +33,14 @@ smoke-test:
 foxglove:
 	docker run $(DOCKER_RUN_FLAGS) $(IMAGE_NAME) \
 		bash -c "ros2 launch amr_description sim_smoke_test.launch.py headless:=true launch_foxglove:=true"
+
+hospital:
+	docker run $(DOCKER_RUN_FLAGS) $(IMAGE_NAME) \
+		bash -c "ros2 launch amr_sim_world hospital_world.launch.py headless:=true launch_foxglove:=false"
+
+hospital-foxglove:
+	docker run $(DOCKER_RUN_FLAGS) $(IMAGE_NAME) \
+		bash -c "ros2 launch amr_sim_world hospital_world.launch.py headless:=true launch_foxglove:=true"
 
 clean:
 	rm -rf build install log

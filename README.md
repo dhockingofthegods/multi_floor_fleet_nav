@@ -15,8 +15,8 @@ hospital_amr_fleet/
 ├── docker/                    # ROS 2 Jazzy + Gazebo Harmonic GPU-ready container
 ├── src/
 │   ├── amr_msgs/              # Custom ROS 2 msgs, srvs, and actions
-│   ├── amr_description/       # Differential-drive AMR URDF/Xacro + 6 sensors + ros2_control
-│   ├── amr_sim_world/         # [Stage 0/1] 3-floor hospital world & elevator simulation
+│   ├── amr_description/       # Differential-drive AMR URDF/Xacro + 2D/3D LiDAR + 6 sensors
+│   ├── amr_sim_world/         # 3-floor hospital world, glass corridor, passing bays & real elevator
 │   ├── amr_localization/      # [Stage 1] EKF + slam_toolbox + degeneracy-aware wrapper
 │   ├── amr_relocalization/    # [Stage 2] Shared ONNX MegaLoc + FAISS + LightGlue server
 │   ├── amr_navigation/        # [Stage 1/2] Nav2 (Smac, MPPI, Route, STVL) + Custom BT nodes
@@ -40,6 +40,7 @@ make build
 # 3. Run Stage 0 glass-wall & multi-sensor headless smoke test
 make smoke-test
 
-# 4. Run smoke test with Foxglove Bridge enabled (ws://localhost:8765)
-make foxglove
+# 4. Run 3-floor hospital world headless or with Foxglove Bridge (ws://localhost:8765)
+make hospital
+make hospital-foxglove
 ```

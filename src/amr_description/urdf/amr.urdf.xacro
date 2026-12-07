@@ -3,12 +3,13 @@
 
   <xacro:arg name="robot_ns" default="amr_1"/>
   <xacro:arg name="use_sim" default="true"/>
+  <xacro:arg name="lidar_mode" default="2d"/>
   <xacro:arg name="controllers_yaml" default="$(find amr_description)/config/diff_drive_controllers.yaml"/>
 
   <xacro:property name="ns" value="$(arg robot_ns)"/>
-  <xacro:property name="chassis_l" value="0.64"/>
-  <xacro:property name="chassis_w" value="0.48"/>
-  <xacro:property name="chassis_h" value="0.36"/>
+  <xacro:property name="chassis_l" value="0.68"/>
+  <xacro:property name="chassis_w" value="0.50"/>
+  <xacro:property name="chassis_h" value="0.20"/>
   <xacro:property name="wheel_r" value="0.085"/>
   <xacro:property name="wheel_w" value="0.04"/>
   <xacro:property name="wheel_sep" value="0.44"/>
@@ -29,7 +30,7 @@
     <color rgba="0.15 0.17 0.20 1.0"/>
   </material>
 
-  <!-- Base Footprint & Chassis -->
+  <!-- Base Footprint & Low-Profile Industrial AMR Chassis -->
   <link name="base_footprint"/>
 
   <joint name="base_footprint_joint" type="fixed">
@@ -39,27 +40,45 @@
   </joint>
 
   <link name="base_link">
+    <!-- Main chassis body: bottom at z_world=0.05m, top at z_world=0.25m -->
     <visual>
-      <origin xyz="0 0 0.145" rpy="0 0 0"/>
+      <origin xyz="0 0 0.065" rpy="0 0 0"/>
       <geometry>
         <box size="${chassis_l} ${chassis_w} ${chassis_h}"/>
       </geometry>
       <material name="amr_white"/>
     </visual>
+    <!-- Dark aluminum top payload deck trim -->
     <visual>
-      <origin xyz="0 0 0.33" rpy="0 0 0"/>
+      <origin xyz="0 0 0.1725" rpy="0 0 0"/>
       <geometry>
         <box size="${chassis_l - 0.02} ${chassis_w - 0.02} 0.015"/>
       </geometry>
+      <material name="amr_dark"/>
+    </visual>
+    <!-- Teal status side accent -->
+    <visual>
+      <origin xyz="0 0 0.135" rpy="0 0 0"/>
+      <geometry>
+        <box size="${chassis_l + 0.004} ${chassis_w + 0.004} 0.025"/>
+      </geometry>
       <material name="amr_teal"/>
     </visual>
+    <!-- Front rubber bumper -->
+    <visual>
+      <origin xyz="${chassis_l / 2.0 + 0.005} 0 0.04" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.02 ${chassis_w - 0.04} 0.06"/>
+      </geometry>
+      <material name="amr_dark"/>
+    </visual>
     <collision>
-      <origin xyz="0 0 0.145" rpy="0 0 0"/>
+      <origin xyz="0 0 0.065" rpy="0 0 0"/>
       <geometry>
         <box size="${chassis_l} ${chassis_w} ${chassis_h}"/>
       </geometry>
     </collision>
-    <xacro:box_inertia m="35.0" x="${chassis_l}" y="${chassis_w}" z="${chassis_h}"/>
+    <xacro:box_inertia m="45.0" x="${chassis_l}" y="${chassis_w}" z="${chassis_h}"/>
   </link>
 
   <!-- Drive Wheels -->
@@ -127,14 +146,15 @@
     </gazebo>
   </xacro:macro>
 
-  <xacro:caster_wheel prefix="front" x_offset="0.24"/>
-  <xacro:caster_wheel prefix="rear" x_offset="-0.24"/>
+  <xacro:caster_wheel prefix="front" x_offset="0.25"/>
+  <xacro:caster_wheel prefix="rear" x_offset="-0.25"/>
 
   <!-- Sensor Mount Links -->
+  <!-- Low-profile LiDAR at z_world=0.29m (cuts across bed legs & carts) -->
   <joint name="lidar_joint" type="fixed">
     <parent link="base_link"/>
     <child link="lidar_link"/>
-    <origin xyz="0.20 0.0 0.365" rpy="0 0 0"/>
+    <origin xyz="0.16 0.0 0.205" rpy="0 0 0"/>
   </joint>
   <link name="lidar_link">
     <visual>
@@ -149,7 +169,7 @@
   <joint name="camera_joint" type="fixed">
     <parent link="base_link"/>
     <child link="camera_link"/>
-    <origin xyz="0.32 0.0 0.30" rpy="0 0 0"/>
+    <origin xyz="0.34 0.0 0.13" rpy="0 0 0"/>
   </joint>
   <link name="camera_link">
     <visual>
@@ -171,7 +191,7 @@
   <joint name="imu_joint" type="fixed">
     <parent link="base_link"/>
     <child link="imu_link"/>
-    <origin xyz="0.0 0.0 0.15" rpy="0 0 0"/>
+    <origin xyz="0.0 0.0 0.08" rpy="0 0 0"/>
   </joint>
   <link name="imu_link">
     <xacro:box_inertia m="0.05" x="0.02" y="0.02" z="0.01"/>
@@ -180,7 +200,7 @@
   <joint name="baro_joint" type="fixed">
     <parent link="base_link"/>
     <child link="baro_link"/>
-    <origin xyz="0.0 0.0 0.20" rpy="0 0 0"/>
+    <origin xyz="0.0 0.0 0.12" rpy="0 0 0"/>
   </joint>
   <link name="baro_link">
     <xacro:box_inertia m="0.02" x="0.02" y="0.02" z="0.01"/>
@@ -191,7 +211,7 @@
     <joint name="ultrasonic_${idx}_joint" type="fixed">
       <parent link="base_link"/>
       <child link="ultrasonic_${idx}_link"/>
-      <origin xyz="0.325 ${y_pos} 0.16" rpy="0 0 ${yaw}"/>
+      <origin xyz="0.355 ${y_pos} 0.05" rpy="0 0 ${yaw}"/>
     </joint>
     <link name="ultrasonic_${idx}_link">
       <visual>
@@ -211,7 +231,7 @@
   <xacro:ultrasonic_link idx="4" y_pos="-0.18" yaw="-0.60"/>
 
   <!-- Attach Gazebo Sensors & ros2_control -->
-  <xacro:amr_sensors robot_ns="${ns}"/>
+  <xacro:amr_sensors robot_ns="${ns}" lidar_mode="$(arg lidar_mode)"/>
   <xacro:if value="$(arg use_sim)">
     <xacro:amr_ros2_control robot_ns="${ns}" controllers_yaml="$(arg controllers_yaml)"/>
   </xacro:if>

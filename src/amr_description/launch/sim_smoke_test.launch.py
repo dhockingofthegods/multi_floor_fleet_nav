@@ -14,6 +14,7 @@ from launch_ros.actions import Node
 
 def _launch_setup(context, *args, **kwargs):
     ns = LaunchConfiguration('robot_ns').perform(context).strip('/')
+    lidar_mode = LaunchConfiguration('lidar_mode').perform(context).strip()
     headless = LaunchConfiguration('headless').perform(context).lower() == 'true'
     launch_foxglove = LaunchConfiguration('launch_foxglove')
 
@@ -39,6 +40,7 @@ def _launch_setup(context, *args, **kwargs):
             'robot_ns': ns,
             'use_sim': 'true',
             'use_sim_time': 'true',
+            'lidar_mode': lidar_mode,
             'controllers_yaml': ctrl_yaml,
         }.items(),
     )
@@ -68,6 +70,11 @@ def _launch_setup(context, *args, **kwargs):
         f'/{ns}/ultrasonic/scan_{i}@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan'
         for i in range(5)
     ]
+
+    if lidar_mode == '3d':
+        bridge_args.append(
+            f'/{ns}/scan/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked'
+        )
 
     gz_bridge = Node(
         package='ros_gz_bridge',
@@ -136,6 +143,7 @@ def _launch_setup(context, *args, **kwargs):
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('robot_ns', default_value='amr_1'),
+        DeclareLaunchArgument('lidar_mode', default_value='2d'),
         DeclareLaunchArgument('headless', default_value='true'),
         DeclareLaunchArgument('launch_foxglove', default_value='false'),
         OpaqueFunction(function=_launch_setup),
