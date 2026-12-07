@@ -16,6 +16,7 @@ def generate_launch_description():
     use_sim = LaunchConfiguration('use_sim')
     use_sim_time = LaunchConfiguration('use_sim_time')
     lidar_mode = LaunchConfiguration('lidar_mode')
+    drive_plugin = LaunchConfiguration('drive_plugin')
     controllers_yaml = LaunchConfiguration('controllers_yaml')
 
     pkg_share = FindPackageShare('amr_description')
@@ -27,6 +28,7 @@ def generate_launch_description():
         ' robot_ns:=', robot_ns,
         ' use_sim:=', use_sim,
         ' lidar_mode:=', lidar_mode,
+        ' drive_plugin:=', drive_plugin,
         ' controllers_yaml:=', controllers_yaml,
     ])
     robot_description = ParameterValue(robot_description_content, value_type=str)
@@ -53,6 +55,7 @@ def generate_launch_description():
         DeclareLaunchArgument('use_sim', default_value='true'),
         DeclareLaunchArgument('use_sim_time', default_value='true'),
         DeclareLaunchArgument('lidar_mode', default_value='2d'),
+        DeclareLaunchArgument('drive_plugin', default_value='ros2_control'),
         DeclareLaunchArgument(
             'controllers_yaml',
             default_value=PathJoinSubstitution([pkg_share, 'config', 'diff_drive_controllers.yaml']),

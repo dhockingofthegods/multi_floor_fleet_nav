@@ -1,0 +1,41 @@
+world_name: "sim_world"
+source_building: "open-rmf/rmf_demos (jazzy) hotel.building.yaml"
+
+floors:
+  L1:
+    id: 1
+    z_m: 0.0
+    visual_theme: "lobby_furniture"
+  L2:
+    id: 2
+    z_m: 8.0
+    visual_theme: "teal_roman_ii"
+  L3:
+    id: 3
+    z_m: 16.0
+    visual_theme: "amber_roman_iii"
+
+lifts:
+  Lift1:
+    center: [19.7665, -18.9313]
+    doorway_south: [19.7665, -20.3313]
+    spawn_in_front: [19.7665, -21.80, 0.12, 1.5708]
+    floors: ["L1", "L2", "L3"]
+  Lift2:
+    center: [16.9825, -24.2209]
+    doorway_north: [16.9825, -22.8209]
+    floors: ["L1", "L2", "L3"]
+
+scenarios:
+  glass_trap:
+    model_name: "rmf_glass_trap"
+    pose: [23.8, -32.0, 1.0]
+    size: [6.0, 0.06, 2.0]
+    visibility_flags: 2
+  semistatic_obstacles:
+    - name: "semistatic_bed_1"
+      pose: [25.5, -29.5, 0.425]
+    - name: "semistatic_cart_1"
+      pose: [27.5, -29.8, 0.45]
+    - name: "semistatic_cart_2"
+      pose: [23.0, -34.2, 0.45]

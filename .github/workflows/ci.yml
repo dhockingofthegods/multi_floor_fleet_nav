@@ -116,7 +116,7 @@ jobs:
             }
           done
 
-      - name: Validate URDF/Xacro expansion (2D & 3D LiDAR)
+      - name: Validate URDF/Xacro expansion (2D, 3D & gz_diff_drive)
         shell: bash
         run: |
           set -e
@@ -124,6 +124,7 @@ jobs:
           source install/setup.bash
           xacro src/amr_description/urdf/amr.urdf.xacro robot_ns:=amr_1 lidar_mode:=2d | check_urdf -
           xacro src/amr_description/urdf/amr.urdf.xacro robot_ns:=amr_1 lidar_mode:=3d | check_urdf -
+          xacro src/amr_description/urdf/amr.urdf.xacro robot_ns:=amr_1 lidar_mode:=2d drive_plugin:=gz_diff_drive | check_urdf -
 
       - name: Run colcon tests
         shell: bash

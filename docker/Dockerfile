@@ -52,12 +52,21 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     ros-jazzy-image-transport-plugins \
     ros-jazzy-diagnostic-updater
 
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    apt-get update && apt-get install -y --no-install-recommends \
+    ros-jazzy-rmf-building-sim-gz-plugins \
+    ros-jazzy-rmf-building-map-tools \
+    ros-jazzy-rmf-demos-assets \
+    ros-jazzy-rmf-lift-msgs \
+    ros-jazzy-rmf-door-msgs
+
 ENV ROS_DISTRO=jazzy \
     RMW_IMPLEMENTATION=rmw_cyclonedds_cpp \
     CYCLONEDDS_URI=file:///ws/docker/cyclonedds.xml \
     NVIDIA_VISIBLE_DEVICES=all \
     NVIDIA_DRIVER_CAPABILITIES=all \
-    GZ_SIM_RESOURCE_PATH=/ws/install/amr_description/share:/ws/src/amr_description
+    GZ_SIM_RESOURCE_PATH=/ws/install/amr_description/share:/ws/src/amr_description:/ws/install/amr_sim_world/share:/ws/src/amr_sim_world:/opt/ros/jazzy/share/rmf_demos_assets/models
 
 WORKDIR /ws
 
