@@ -6,6 +6,8 @@ find_package(ament_cmake REQUIRED)
 install(PROGRAMS
   scripts/scenario_evaluator.py
   scripts/run_stage1_benchmark.py
+  scripts/run_stage3_safety_test.py
+  scripts/run_stage3_fleet_test.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

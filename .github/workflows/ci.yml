@@ -94,6 +94,8 @@ jobs:
             ros-jazzy-nav2-mppi-controller \
             ros-jazzy-nav2-common \
             ros-jazzy-nav2-util \
+            ros-jazzy-rosbag2-cpp \
+            ros-jazzy-rosbag2-storage-mcap \
             && rm -rf /var/lib/apt/lists/*
 
       - name: Build ROS 2 workspace
@@ -142,5 +144,5 @@ jobs:
           set -e
           source /opt/ros/jazzy/setup.bash
           source install/setup.bash
-          colcon test --packages-select amr_msgs amr_description amr_sim_world amr_localization amr_navigation amr_relocalization amr_benchmarks
+          colcon test --packages-select amr_msgs amr_description amr_sim_world amr_localization amr_navigation amr_relocalization amr_safety_blackbox amr_fleet_coordinator amr_benchmarks
           colcon test-result --verbose

@@ -1,0 +1,23 @@
+{
+  "scenario": "S6_FAULT_MRM_BLACKBOX",
+  "passed": true,
+  "boot_state": 0,
+  "boot_estop": false,
+  "pre_fault_max_speed_mps": 0.473,
+  "phase_a_occlusion": {
+    "critical_triggered": true,
+    "critical_latency_s": 0.0,
+    "stop_latency_s": 0.351,
+    "fault_code": "LIDAR_OCCLUSION",
+    "mcap_file_path": "/ws/src/amr_benchmarks/results/blackbox/LIDAR_OCCLUSION_20261208_073736_576/LIDAR_OCCLUSION_20261208_073736_576_0.mcap",
+    "mcap_bytes": 2938982,
+    "bag_info_valid_mcap": true,
+    "bag_message_count": 2035,
+    "recovered_to_nominal": true
+  },
+  "phase_b_pose_jump": {
+    "critical_triggered": true,
+    "fault_code": "POSE_JUMP",
+    "min_scan_inlier_ratio": 0.561
+  }
+}

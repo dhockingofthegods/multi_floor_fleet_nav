@@ -11,6 +11,7 @@ def generate_launch_description():
     world_share = get_package_share_directory('amr_sim_world')
     nav_share = get_package_share_directory('amr_navigation')
     reloc_share = get_package_share_directory('amr_relocalization')
+    safety_share = get_package_share_directory('amr_safety_blackbox')
 
     sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -57,6 +58,17 @@ def generate_launch_description():
         }.items(),
     )
 
+    safety = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(safety_share, 'launch', 'safety_blackbox.launch.py')
+        ),
+        condition=IfCondition(LaunchConfiguration('launch_safety')),
+        launch_arguments={
+            'robot_ns': LaunchConfiguration('robot_ns'),
+            'use_sim_time': 'true',
+        }.items(),
+    )
+
     return LaunchDescription([
         DeclareLaunchArgument('mode', default_value='ours'),
         DeclareLaunchArgument('robot_ns', default_value='amr_1'),
@@ -64,6 +76,7 @@ def generate_launch_description():
         DeclareLaunchArgument('headless', default_value='true'),
         DeclareLaunchArgument('launch_foxglove', default_value='false'),
         DeclareLaunchArgument('launch_relocalization', default_value='true'),
+        DeclareLaunchArgument('launch_safety', default_value='true'),
         DeclareLaunchArgument('map_yaml', default_value='rmf_hotel_L1.yaml'),
         DeclareLaunchArgument('init_x', default_value='19.77'),
         DeclareLaunchArgument('init_y', default_value='-21.80'),
@@ -71,4 +84,5 @@ def generate_launch_description():
         sim,
         nav,
         reloc,
+        safety,
     ])

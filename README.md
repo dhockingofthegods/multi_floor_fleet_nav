@@ -48,11 +48,14 @@ make setup-rmf-hotel       # One-time generate RMF meshes & cache 27 Fuel models
 make rmf-hotel-foxglove    # Headless Open-RMF 3-floor hotel + Foxglove Bridge (ws://localhost:8765)
 make rmf-hotel-gui         # 3D Gazebo Harmonic GUI + Foxglove Bridge (ws://localhost:8765)
 
-# 5. Run Stage 1 autonomous Nav2 stack (EKF + AMCL + GlassFusion + Custom C++ Nav2 plugins)
-make rmf-nav               # Headless Nav2 + Foxglove
+# 5. Run Stage 1–3 autonomous stack & verification suites
+make rmf-nav               # Headless Nav2 + Safety Guardian + MCAP Blackbox
 make rmf-nav-gui           # 3D Gazebo Harmonic GUI + Nav2 + Foxglove
 make benchmark-stage1      # Run 3-way ablation benchmark (baseline vs baseline_range vs ours)
 make rmf-multifloor-demo   # Launch 3D GUI + Nav2 + Stage 2 3-Gate Floor Verification
+make stage3-safety-test    # Run Stage 3 S6 Fault MRM E-Stop & MCAP Blackbox test
+make stage3-fleet-test     # Run Stage 3 S7 Dual-Robot VDA 5050 Passing Bay deadlock test
+make fleet-demo-gui        # Launch 3D Gazebo GUI with 2-robot narrow corridor demo
 # Optional: switch 2D LiDAR (default) to 16-beam 3D LiDAR:
 # LIDAR_MODE=3d make rmf-nav-gui
 ```

@@ -18,7 +18,7 @@ DOCKER_GUI_FLAGS := \
 	-v /tmp/.X11-unix:/tmp/.X11-unix:rw \
 	$(if $(XAUTHORITY),-e XAUTHORITY=/tmp/.Xauthority -v $(XAUTHORITY):/tmp/.Xauthority:ro,)
 
-.PHONY: docker-build docker-build-vn shell build smoke-test foxglove smoke-gui hospital hospital-foxglove hospital-gui setup-rmf-hotel rmf-hotel rmf-hotel-foxglove rmf-hotel-gui rmf-nav rmf-nav-gui benchmark-stage1 rmf-multifloor-demo clean
+.PHONY: docker-build docker-build-vn shell build smoke-test foxglove smoke-gui hospital hospital-foxglove hospital-gui setup-rmf-hotel rmf-hotel rmf-hotel-foxglove rmf-hotel-gui rmf-nav rmf-nav-gui benchmark-stage1 rmf-multifloor-demo stage3-safety-test stage3-fleet-test fleet-demo-gui clean
 
 docker-build:
 	DOCKER_BUILDKIT=1 docker build --network=host -t $(IMAGE_NAME) -f docker/Dockerfile docker/
@@ -104,6 +104,20 @@ rmf-multifloor-demo:
 	@[ -n "$(XAUTHORITY)" ] || xhost +local:docker >/dev/null 2>&1 || true
 	docker run $(DOCKER_RUN_FLAGS) $(DOCKER_GUI_FLAGS) $(IMAGE_NAME) \
 		bash -c "ros2 launch amr_navigation rmf_hotel_nav.launch.py headless:=false launch_foxglove:=true launch_relocalization:=true lidar_mode:=$(LIDAR_MODE) mode:=ours"
+
+stage3-safety-test:
+	mkdir -p $(WS_DIR)/.gz_fuel_cache
+	docker run $(DOCKER_RUN_FLAGS) $(IMAGE_NAME) \
+		bash -c "ros2 launch amr_navigation rmf_hotel_nav.launch.py headless:=true launch_foxglove:=false mode:=ours launch_relocalization:=false launch_safety:=true init_x:=23.80 init_y:=-29.00 init_yaw:=-1.5708 >/tmp/s6.log 2>&1 & SIM_PID=\$$!; trap 'kill \$$SIM_PID 2>/dev/null || true' EXIT; ros2 run amr_benchmarks run_stage3_safety_test.py --out-json /ws/src/amr_benchmarks/results/stage3_s6_fault_mrm.json"
+
+stage3-fleet-test:
+	docker run $(DOCKER_RUN_FLAGS) $(IMAGE_NAME) \
+		bash -c "ros2 launch amr_fleet_coordinator fleet_corridor_demo.launch.py headless:=true >/tmp/s7.log 2>&1 & SIM_PID=\$$!; trap 'kill \$$SIM_PID 2>/dev/null || true' EXIT; ros2 run amr_benchmarks run_stage3_fleet_test.py --out-json /ws/src/amr_benchmarks/results/stage3_s7_fleet_deadlock.json"
+
+fleet-demo-gui:
+	@[ -n "$(XAUTHORITY)" ] || xhost +local:docker >/dev/null 2>&1 || true
+	docker run $(DOCKER_RUN_FLAGS) $(DOCKER_GUI_FLAGS) $(IMAGE_NAME) \
+		bash -c "ros2 launch amr_fleet_coordinator fleet_corridor_demo.launch.py headless:=false"
 
 clean:
 	rm -rf build install log
