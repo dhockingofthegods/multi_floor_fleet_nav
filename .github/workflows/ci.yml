@@ -142,5 +142,5 @@ jobs:
           set -e
           source /opt/ros/jazzy/setup.bash
           source install/setup.bash
-          colcon test --packages-select amr_msgs amr_description amr_sim_world amr_localization amr_navigation amr_benchmarks
+          colcon test --packages-select amr_msgs amr_description amr_sim_world amr_localization amr_navigation amr_relocalization amr_benchmarks
           colcon test-result --verbose

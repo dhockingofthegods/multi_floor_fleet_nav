@@ -1,0 +1,38 @@
+{
+  "scenario": "S5B_WRONG_FLOOR_TRAP",
+  "start_floor": "L1",
+  "target_floor": "L3",
+  "injected_floor": "L2",
+  "wrong_floor_blocked": true,
+  "recovered_to_target": true,
+  "initial_verify": {
+    "approved_to_exit": false,
+    "gate1_altitude_pass": false,
+    "gate2_visual_pass": false,
+    "gate3_lidar_pass": true,
+    "estimated_floor": 2,
+    "measured_delta_z_m": 8.005,
+    "visual_margin_ratio": 2.683,
+    "lidar_inlier_ratio": 0.7
+  },
+  "blocked_inside_cabin": true,
+  "recovery_verify": {
+    "approved_to_exit": true,
+    "gate1_altitude_pass": true,
+    "gate2_visual_pass": true,
+    "gate3_lidar_pass": true,
+    "estimated_floor": 3,
+    "measured_delta_z_m": 16.022,
+    "visual_margin_ratio": 1.509,
+    "lidar_inlier_ratio": 0.701
+  },
+  "nav_status": 4,
+  "final_gt_pose": [
+    15.737,
+    -21.693,
+    16.0
+  ],
+  "final_dist_to_goal_m": 0.26,
+  "goal_reached": true,
+  "elapsed_s": 102.61
+}
