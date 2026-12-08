@@ -1,7 +1,14 @@
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
+from launch.actions import (
+    DeclareLaunchArgument,
+    ExecuteProcess,
+    IncludeLaunchDescription,
+    OpaqueFunction,
+    RegisterEventHandler,
+)
+from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
@@ -32,6 +39,7 @@ def _launch_setup(context, *args, **kwargs):
 
     bridge_args = ['/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock']
     actions = [gz_sim]
+    spawn_nodes = []
 
     for r in robots:
         ns = r['ns']
@@ -61,7 +69,8 @@ def _launch_setup(context, *args, **kwargs):
                 '-Y', r['yaw'],
             ],
         )
-        actions.extend([desc, spawn])
+        actions.append(desc)
+        spawn_nodes.append(spawn)
 
         bridge_args.extend([
             f'/{ns}/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
@@ -88,6 +97,56 @@ def _launch_setup(context, *args, **kwargs):
     )
 
     actions.extend([gz_bridge, coordinator])
+
+    if headless:
+        actions.extend(spawn_nodes)
+    else:
+        gate_script = (
+            'echo "[gui_gate] Waiting for Gazebo GUI scene to finish loading..."; '
+            'for i in $(seq 1 40); do '
+            '  SVCS=$(gz service -l 2>/dev/null || true); '
+            '  if echo "$SVCS" | grep -qx "/gui/move_to" && echo "$SVCS" | grep -qx "/gui/follow"; then '
+            '    break; '
+            '  fi; '
+            '  sleep 0.5; '
+            'done; '
+            'timeout 15 gz topic -e -t /gui/camera/pose -n 1 >/dev/null 2>&1 || true; '
+            'sleep 2; '
+            'echo "[gui_gate] Gazebo GUI ready -> spawning amr_1 & amr_2"'
+        )
+        gui_ready_gate = ExecuteProcess(
+            cmd=['bash', '-c', gate_script],
+            output='screen',
+        )
+        actions.append(gui_ready_gate)
+        actions.append(
+            RegisterEventHandler(
+                OnProcessExit(
+                    target_action=gui_ready_gate,
+                    on_exit=spawn_nodes,
+                )
+            )
+        )
+
+        follow_script = (
+            'sleep 2; '
+            'gz service -s /gui/follow --reqtype gz.msgs.StringMsg --reptype gz.msgs.Boolean --timeout 3000 --req \'data: "amr_2"\' >/dev/null 2>&1 || true; '
+            'gz service -s /gui/follow/offset --reqtype gz.msgs.Vector3d --reptype gz.msgs.Boolean --timeout 3000 --req \'x: -2.6, y: 0.0, z: 1.9\' >/dev/null 2>&1 || true; '
+            'echo "[auto_follow] Camera tracking attached to amr_2 in West corridor"'
+        )
+        follow_cmd = ExecuteProcess(
+            cmd=['bash', '-c', follow_script],
+            output='screen',
+        )
+        actions.append(
+            RegisterEventHandler(
+                OnProcessExit(
+                    target_action=spawn_nodes[-1],
+                    on_exit=[follow_cmd],
+                )
+            )
+        )
+
     return actions
 
 
