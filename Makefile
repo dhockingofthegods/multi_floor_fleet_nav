@@ -18,7 +18,7 @@ DOCKER_GUI_FLAGS := \
 	-v /tmp/.X11-unix:/tmp/.X11-unix:rw \
 	$(if $(XAUTHORITY),-e XAUTHORITY=/tmp/.Xauthority -v $(XAUTHORITY):/tmp/.Xauthority:ro,)
 
-.PHONY: docker-build docker-build-vn shell build smoke-test foxglove smoke-gui hospital hospital-foxglove hospital-gui setup-rmf-hotel rmf-hotel rmf-hotel-foxglove rmf-hotel-gui rmf-nav rmf-nav-gui benchmark-stage1 rmf-multifloor-demo stage3-safety-test stage3-fleet-test fleet-demo-gui clean
+.PHONY: docker-build docker-build-vn shell build smoke-test foxglove smoke-gui hospital hospital-foxglove hospital-gui setup-rmf-hotel rmf-hotel rmf-hotel-foxglove rmf-hotel-gui rmf-nav rmf-nav-gui rmf-nav-rviz benchmark-stage1 rmf-multifloor-demo stage3-safety-test stage3-fleet-test fleet-demo-gui clean
 
 docker-build:
 	DOCKER_BUILDKIT=1 docker build --network=host -t $(IMAGE_NAME) -f docker/Dockerfile docker/
@@ -92,7 +92,12 @@ rmf-nav-gui:
 	mkdir -p $(WS_DIR)/.gz_fuel_cache
 	@[ -n "$(XAUTHORITY)" ] || xhost +local:docker >/dev/null 2>&1 || true
 	docker run $(DOCKER_RUN_FLAGS) $(DOCKER_GUI_FLAGS) $(IMAGE_NAME) \
-		bash -c "ros2 launch amr_navigation rmf_hotel_nav.launch.py headless:=false launch_foxglove:=true lidar_mode:=$(LIDAR_MODE) mode:=ours"
+		bash -c "ros2 launch amr_navigation rmf_hotel_nav.launch.py headless:=false launch_foxglove:=true lidar_mode:=$(LIDAR_MODE) mode:=ours init_x:=23.80 init_y:=-28.50 init_yaw:=-1.5708"
+
+rmf-nav-rviz:
+	@[ -n "$(XAUTHORITY)" ] || xhost +local:docker >/dev/null 2>&1 || true
+	docker run $(DOCKER_RUN_FLAGS) $(DOCKER_GUI_FLAGS) $(IMAGE_NAME) \
+		bash -c "rviz2 -d /ws/src/amr_navigation/config/amr_nav.rviz --ros-args -p use_sim_time:=true"
 
 benchmark-stage1:
 	mkdir -p $(WS_DIR)/.gz_fuel_cache
