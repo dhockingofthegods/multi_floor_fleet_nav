@@ -3,11 +3,14 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (
     DeclareLaunchArgument,
+    ExecuteProcess,
     IncludeLaunchDescription,
     OpaqueFunction,
+    RegisterEventHandler,
     SetEnvironmentVariable,
 )
 from launch.conditions import IfCondition
+from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
@@ -17,6 +20,7 @@ def _launch_setup(context, *args, **kwargs):
     ns = LaunchConfiguration('robot_ns').perform(context).strip('/')
     lidar_mode = LaunchConfiguration('lidar_mode').perform(context).strip()
     headless = LaunchConfiguration('headless').perform(context).lower() == 'true'
+    follow_robot = LaunchConfiguration('follow_robot').perform(context).lower() == 'true'
     publish_odom_tf = LaunchConfiguration('publish_odom_tf').perform(context).lower() == 'true'
     launch_foxglove = LaunchConfiguration('launch_foxglove')
     spawn_x = LaunchConfiguration('spawn_x').perform(context)
@@ -162,18 +166,69 @@ def _launch_setup(context, *args, **kwargs):
         }],
     )
 
-    return [
+    actions = [
         set_plugin_path,
         set_gui_plugin_path,
         set_resource_path,
         gz_sim,
         description_launch,
-        spawn_robot,
         gz_bridge,
         ultrasonic_converter,
         *floor_tfs,
         foxglove,
     ]
+
+    if headless:
+        actions.append(spawn_robot)
+    else:
+        gate_script = (
+            'echo "[gui_gate] Waiting for Gazebo GUI scene to finish loading..."; '
+            'for i in $(seq 1 40); do '
+            '  SVCS=$(gz service -l 2>/dev/null || true); '
+            '  if echo "$SVCS" | grep -qx "/gui/move_to" && echo "$SVCS" | grep -qx "/gui/follow"; then '
+            '    break; '
+            '  fi; '
+            '  sleep 0.5; '
+            'done; '
+            'timeout 25 gz topic -e -t /gui/camera/pose -n 1 >/dev/null 2>&1 || true; '
+            'sleep 3; '
+            'echo "[gui_gate] Gazebo GUI ready -> spawning robot"'
+        )
+        gui_ready_gate = ExecuteProcess(
+            cmd=['bash', '-c', gate_script],
+            output='screen',
+        )
+        actions.append(gui_ready_gate)
+        actions.append(
+            RegisterEventHandler(
+                OnProcessExit(
+                    target_action=gui_ready_gate,
+                    on_exit=[spawn_robot],
+                )
+            )
+        )
+
+        if follow_robot:
+            follow_script = (
+                f'sleep 2; '
+                f'gz service -s /gui/follow --reqtype gz.msgs.StringMsg --reptype gz.msgs.Boolean --timeout 3000 --req "data: \\"{ns}\\"" >/dev/null 2>&1 || true; '
+                f'gz service -s /gui/follow/offset --reqtype gz.msgs.Vector3d --reptype gz.msgs.Boolean --timeout 3000 --req "x: -2.5, y: 0.0, z: 2.8" >/dev/null 2>&1 || true; '
+                f'echo "[auto_follow] Camera tracking attached to {ns}"'
+            )
+            follow_cmd = ExecuteProcess(
+                cmd=['bash', '-c', follow_script],
+                output='screen',
+            )
+            actions.append(
+                RegisterEventHandler(
+                    OnProcessExit(
+                        target_action=spawn_robot,
+                        on_exit=[follow_cmd],
+                    )
+                )
+            )
+
+    return actions
 
 
 def generate_launch_description():
@@ -181,6 +236,7 @@ def generate_launch_description():
         DeclareLaunchArgument('robot_ns', default_value='amr_1'),
         DeclareLaunchArgument('lidar_mode', default_value='2d'),
         DeclareLaunchArgument('headless', default_value='true'),
+        DeclareLaunchArgument('follow_robot', default_value='true'),
         DeclareLaunchArgument('publish_odom_tf', default_value='true'),
         DeclareLaunchArgument('launch_foxglove', default_value='false'),
         DeclareLaunchArgument('spawn_x', default_value='19.77'),

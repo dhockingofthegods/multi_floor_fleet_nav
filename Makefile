@@ -92,7 +92,7 @@ rmf-nav-gui:
 	mkdir -p $(WS_DIR)/.gz_fuel_cache
 	@[ -n "$(XAUTHORITY)" ] || xhost +local:docker >/dev/null 2>&1 || true
 	docker run $(DOCKER_RUN_FLAGS) $(DOCKER_GUI_FLAGS) $(IMAGE_NAME) \
-		bash -c "ros2 launch amr_navigation rmf_hotel_nav.launch.py headless:=false launch_foxglove:=true lidar_mode:=$(LIDAR_MODE) mode:=ours init_x:=23.80 init_y:=-28.50 init_yaw:=-1.5708"
+		bash -c "ros2 launch amr_navigation rmf_hotel_nav.launch.py headless:=false launch_foxglove:=true lidar_mode:=$(LIDAR_MODE) mode:=ours init_x:=22.50 init_y:=-29.80 init_yaw:=-1.5708"
 
 rmf-nav-rviz:
 	@[ -n "$(XAUTHORITY)" ] || xhost +local:docker >/dev/null 2>&1 || true
