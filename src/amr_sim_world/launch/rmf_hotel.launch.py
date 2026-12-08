@@ -38,6 +38,14 @@ def _launch_setup(context, *args, **kwargs):
             os.environ.get('GZ_SIM_SYSTEM_PLUGIN_PATH', ''),
         ])),
     )
+    set_gui_plugin_path = SetEnvironmentVariable(
+        name='GZ_GUI_PLUGIN_PATH',
+        value=':'.join(filter(None, [
+            '/opt/ros/jazzy/lib/rmf_building_sim_gz_plugins',
+            '/opt/ros/jazzy/lib',
+            os.environ.get('GZ_GUI_PLUGIN_PATH', ''),
+        ])),
+    )
     set_resource_path = SetEnvironmentVariable(
         name='GZ_SIM_RESOURCE_PATH',
         value=':'.join(filter(None, [
@@ -156,6 +164,7 @@ def _launch_setup(context, *args, **kwargs):
 
     return [
         set_plugin_path,
+        set_gui_plugin_path,
         set_resource_path,
         gz_sim,
         description_launch,
