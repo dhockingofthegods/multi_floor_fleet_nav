@@ -1,0 +1,12 @@
+fleet_coordinator_node:
+  ros__parameters:
+    use_sim_time: true
+    robot_ids: ["amr_1", "amr_2"]
+    bay_clear_y_threshold: 0.85
+    passing_clearance_m: 1.80
+    zone_ids: ["ZONE_WEST", "ZONE_MID", "ZONE_EAST"]
+    zone_x_min: [-30.0, -22.5, -12.5]
+    zone_x_max: [-25.5, -15.5, -6.0]
+    bay_ids: ["BAY_A", "BAY_B"]
+    bay_x: [-14.0, -24.0]
+    bay_y: [1.30, -1.30]

@@ -1,0 +1,27 @@
+safety_guardian_node:
+  ros__parameters:
+    use_sim_time: true
+    robot_ns: "amr_1"
+    ema_alpha: 0.35
+    nominal_threshold: 0.65
+    critical_threshold: 0.35
+    recovery_threshold: 0.70
+    recovery_hold_sec: 2.0
+    occlusion_critical_ratio: 0.60
+    nis_critical_threshold: 20.0
+    sensor_timeout_sec: 2.0
+    pre_trigger_sec: 20.0
+    post_trigger_sec: 2.5
+
+mcap_blackbox_node:
+  ros__parameters:
+    use_sim_time: true
+    robot_ns: "amr_1"
+    buffer_duration_sec: 30.0
+    max_buffer_bytes: 67108864
+    output_dir: "/ws/src/amr_benchmarks/results/blackbox"
+
+fault_injector_node:
+  ros__parameters:
+    use_sim_time: true
+    robot_ns: "amr_1"

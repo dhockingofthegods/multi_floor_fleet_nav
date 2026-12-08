@@ -1,0 +1,31 @@
+{
+  "scenario": "S7_NARROW_CORRIDOR_FLEET_DEADLOCK",
+  "passed": true,
+  "amr1_exit_code": 0,
+  "amr2_exit_code": 0,
+  "amr1_final_gt_pose": [
+    -4.649,
+    0.0
+  ],
+  "amr2_final_gt_pose": [
+    -27.348,
+    0.079
+  ],
+  "amr1_goal_dist_m": 0.149,
+  "amr2_goal_dist_m": 0.172,
+  "amr2_max_bay_y_m": 1.171,
+  "min_inter_robot_center_dist_m": 1.171,
+  "amr2_directives": [
+    {
+      "directive": "YIELD_TO_BAY",
+      "target_node_id": "BAY_A",
+      "reason": "PREEMPTED_BY_amr_1"
+    },
+    {
+      "directive": "RELEASE_HOLD",
+      "target_node_id": "",
+      "reason": "CORRIDOR_CLEAR"
+    }
+  ],
+  "elapsed_s": 69.7
+}
