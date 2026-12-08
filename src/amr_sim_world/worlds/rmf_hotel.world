@@ -4487,96 +4487,120 @@
     </model>
     <model name="rmf_floor2_signage">
       <static>true</static>
-      <pose>19.7700 -22.8000 8.0000 0 0 0</pose>
+      <pose>19.7700 -22.5500 8.0000 0 0 0</pose>
       <link name="sign_link">
-        <visual name="header_band">
-          <pose>0 0.05 1.90 0 0 0</pose>
+        <visual name="backing_board">
+          <pose>0 -0.04 1.15 0 0 0</pose>
           <geometry>
             <box>
-              <size>1.80 0.06 0.28</size>
+              <size>1.80 0.04 0.85</size>
             </box>
           </geometry>
           <material>
-            <ambient>0.05 0.65 0.75 1.0</ambient>
-            <diffuse>0.05 0.65 0.75 1.0</diffuse>
+            <ambient>0.04 0.25 0.35 1.0</ambient>
+            <diffuse>0.04 0.25 0.35 1.0</diffuse>
+          </material>
+        </visual>
+        <visual name="header_band">
+          <pose>0 0.0 1.62 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.80 0.06 0.24</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.05 0.75 0.85 1.0</ambient>
+            <diffuse>0.05 0.75 0.85 1.0</diffuse>
           </material>
         </visual>
         <visual name="bar_0">
-          <pose>-0.120 0.05 1.45 0 0 0</pose>
+          <pose>-0.180 0.02 1.15 0 0 0</pose>
           <geometry>
             <box>
-              <size>0.10 0.04 0.50</size>
+              <size>0.14 0.05 0.55</size>
             </box>
           </geometry>
           <material>
-            <ambient>0.05 0.65 0.75 1.0</ambient>
-            <diffuse>0.05 0.65 0.75 1.0</diffuse>
+            <ambient>0.10 0.90 0.95 1.0</ambient>
+            <diffuse>0.10 0.90 0.95 1.0</diffuse>
           </material>
         </visual>
         <visual name="bar_1">
-          <pose>0.120 0.05 1.45 0 0 0</pose>
+          <pose>0.180 0.02 1.15 0 0 0</pose>
           <geometry>
             <box>
-              <size>0.10 0.04 0.50</size>
+              <size>0.14 0.05 0.55</size>
             </box>
           </geometry>
           <material>
-            <ambient>0.05 0.65 0.75 1.0</ambient>
-            <diffuse>0.05 0.65 0.75 1.0</diffuse>
+            <ambient>0.10 0.90 0.95 1.0</ambient>
+            <diffuse>0.10 0.90 0.95 1.0</diffuse>
           </material>
         </visual>
       </link>
     </model>
     <model name="rmf_floor3_signage">
       <static>true</static>
-      <pose>19.7700 -22.8000 16.0000 0 0 0</pose>
+      <pose>19.7700 -22.5500 16.0000 0 0 0</pose>
       <link name="sign_link">
-        <visual name="header_band">
-          <pose>0 0.05 1.90 0 0 0</pose>
+        <visual name="backing_board">
+          <pose>0 -0.04 1.15 0 0 0</pose>
           <geometry>
             <box>
-              <size>1.80 0.06 0.28</size>
+              <size>1.80 0.04 0.85</size>
             </box>
           </geometry>
           <material>
-            <ambient>0.90 0.45 0.08 1.0</ambient>
-            <diffuse>0.90 0.45 0.08 1.0</diffuse>
+            <ambient>0.38 0.14 0.04 1.0</ambient>
+            <diffuse>0.38 0.14 0.04 1.0</diffuse>
+          </material>
+        </visual>
+        <visual name="header_band">
+          <pose>0 0.0 1.62 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.80 0.06 0.24</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.50 0.08 1.0</ambient>
+            <diffuse>0.95 0.50 0.08 1.0</diffuse>
           </material>
         </visual>
         <visual name="bar_0">
-          <pose>-0.240 0.05 1.45 0 0 0</pose>
+          <pose>-0.320 0.02 1.15 0 0 0</pose>
           <geometry>
             <box>
-              <size>0.10 0.04 0.50</size>
+              <size>0.14 0.05 0.55</size>
             </box>
           </geometry>
           <material>
-            <ambient>0.90 0.45 0.08 1.0</ambient>
-            <diffuse>0.90 0.45 0.08 1.0</diffuse>
+            <ambient>0.98 0.65 0.05 1.0</ambient>
+            <diffuse>0.98 0.65 0.05 1.0</diffuse>
           </material>
         </visual>
         <visual name="bar_1">
-          <pose>0.000 0.05 1.45 0 0 0</pose>
+          <pose>0.000 0.02 1.15 0 0 0</pose>
           <geometry>
             <box>
-              <size>0.10 0.04 0.50</size>
+              <size>0.14 0.05 0.55</size>
             </box>
           </geometry>
           <material>
-            <ambient>0.90 0.45 0.08 1.0</ambient>
-            <diffuse>0.90 0.45 0.08 1.0</diffuse>
+            <ambient>0.98 0.65 0.05 1.0</ambient>
+            <diffuse>0.98 0.65 0.05 1.0</diffuse>
           </material>
         </visual>
         <visual name="bar_2">
-          <pose>0.240 0.05 1.45 0 0 0</pose>
+          <pose>0.320 0.02 1.15 0 0 0</pose>
           <geometry>
             <box>
-              <size>0.10 0.04 0.50</size>
+              <size>0.14 0.05 0.55</size>
             </box>
           </geometry>
           <material>
-            <ambient>0.90 0.45 0.08 1.0</ambient>
-            <diffuse>0.90 0.45 0.08 1.0</diffuse>
+            <ambient>0.98 0.65 0.05 1.0</ambient>
+            <diffuse>0.98 0.65 0.05 1.0</diffuse>
           </material>
         </visual>
       </link>

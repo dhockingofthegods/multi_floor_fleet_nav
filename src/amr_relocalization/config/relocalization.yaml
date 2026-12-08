@@ -1,0 +1,22 @@
+floor_verification_server:
+  ros__parameters:
+    use_sim_time: true
+    robot_ns: "amr_1"
+    start_floor: 1
+    floor_height_m: 8.0
+    altitude_tolerance_m: 1.5
+    vpr_min_confidence: 0.55
+    vpr_min_margin_ratio: 1.25
+    lidar_min_inlier_ratio: 0.30
+    lift_cabin_x: 19.77
+    lift_cabin_y: -18.93
+    lift_doorway_yaw: -1.5708
+    onnx_model_path: ""
+
+baro_altitude_node:
+  ros__parameters:
+    use_sim_time: true
+    robot_ns: "amr_1"
+    start_floor_z: 0.0
+    ema_alpha: 0.15
+    calibration_samples: 15

@@ -1,0 +1,27 @@
+{
+  "scenario": "S5_MULTIFLOOR_L1_TO_L3",
+  "start_floor": "L1",
+  "target_floor": "L3",
+  "injected_floor": "L3",
+  "wrong_floor_blocked": false,
+  "recovered_to_target": false,
+  "initial_verify": {
+    "approved_to_exit": true,
+    "gate1_altitude_pass": true,
+    "gate2_visual_pass": true,
+    "gate3_lidar_pass": true,
+    "estimated_floor": 3,
+    "measured_delta_z_m": 16.0,
+    "visual_margin_ratio": 1.422,
+    "lidar_inlier_ratio": 0.768
+  },
+  "nav_status": 4,
+  "final_gt_pose": [
+    15.774,
+    -21.689,
+    16.0
+  ],
+  "final_dist_to_goal_m": 0.296,
+  "goal_reached": true,
+  "elapsed_s": 85.44
+}
