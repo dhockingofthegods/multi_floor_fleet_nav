@@ -1,0 +1,21 @@
+{
+  "scenario": "S1_GLASS_TRAP",
+  "mode": "ours",
+  "status": 4,
+  "goal_reached": true,
+  "kpi_passed": true,
+  "elapsed_s": 27.17,
+  "path_length_m": 11.97,
+  "dist_to_goal_m": 0.179,
+  "ape_rmse_m": 0.0608,
+  "ape_max_m": 0.1103,
+  "rpe_rmse_m": 0.0172,
+  "min_glass_clearance_m": 0.373,
+  "glass_collision": false,
+  "rms_linear_jerk_mps3": 2.182,
+  "rms_angular_jerk_rps3": 6.983,
+  "oscillation_count": 0,
+  "mean_speed_mps": 0.442,
+  "deg_trigger_rate": 0.0,
+  "min_inlier_ratio": 0.308
+}

@@ -20,14 +20,15 @@ def _launch_setup(context, *args, **kwargs):
     init_yaw = LaunchConfiguration('init_yaw').perform(context)
     current_floor = LaunchConfiguration('current_floor').perform(context)
 
-    if mode not in ('ours', 'baseline'):
-        raise RuntimeError(f"Unsupported mode '{mode}', expected 'ours' or 'baseline'")
+    mode_map = {
+        'ours': 'nav2_params.yaml',
+        'baseline': 'nav2_baseline_params.yaml',
+        'baseline_range': 'nav2_baseline_range_params.yaml',
+    }
+    if mode not in mode_map:
+        raise RuntimeError(f"Unsupported mode '{mode}', expected one of {list(mode_map.keys())}")
 
-    params_file = os.path.join(
-        nav_share,
-        'config',
-        'nav2_params.yaml' if mode == 'ours' else 'nav2_baseline_params.yaml',
-    )
+    params_file = os.path.join(nav_share, 'config', mode_map[mode])
     twist_mux_yaml = os.path.join(nav_share, 'config', 'twist_mux.yaml')
     use_filtered = 'true' if mode == 'ours' else 'false'
 

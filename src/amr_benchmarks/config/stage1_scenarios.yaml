@@ -1,0 +1,73 @@
+scenarios:
+  S1_GLASS_TRAP:
+    description: "Unmapped 6m transparent glass panel directly between start and goal in RMF lobby."
+    world_launch_pkg: "amr_navigation"
+    world_launch_file: "rmf_hotel_nav.launch.py"
+    map_yaml: "rmf_hotel_L1.yaml"
+    start: [23.80, -29.00, -1.5708]
+    goal: [23.80, -36.00, -1.5708]
+    timeout_s: 55.0
+    robot_radius_m: 0.34
+    glass_box:
+      cx: 23.80
+      cy: -32.00
+      sx: 6.00
+      sy: 0.06
+    thresholds:
+      min_clearance_m: 0.10
+      max_ape_rmse_m: 0.45
+
+  S2_SEMISTATIC_CLUTTER:
+    description: "Navigate diagonally past unmapped semi-static hospital bed, carts, and glass flank."
+    world_launch_pkg: "amr_navigation"
+    world_launch_file: "rmf_hotel_nav.launch.py"
+    map_yaml: "rmf_hotel_L1.yaml"
+    start: [23.50, -27.20, 0.0]
+    goal: [28.50, -33.50, -1.5708]
+    timeout_s: 60.0
+    robot_radius_m: 0.34
+    glass_box:
+      cx: 23.80
+      cy: -32.00
+      sx: 6.00
+      sy: 0.06
+    thresholds:
+      min_clearance_m: 0.10
+      max_ape_rmse_m: 0.45
+
+  S3_CORRIDOR_DEGENERACY:
+    description: "Featureless 60m corridor transit evaluating degeneracy detection, speed capping, and drift."
+    world_launch_pkg: "amr_navigation"
+    world_launch_file: "hospital_nav.launch.py"
+    map_yaml: "hospital_L1.yaml"
+    start: [10.0, 0.0, 0.0]
+    goal: [28.0, 0.0, 0.0]
+    timeout_s: 65.0
+    robot_radius_m: 0.34
+    corridor_x_range: [8.0, 64.0]
+    glass_box:
+      cx: 32.50
+      cy: 1.80
+      sx: 15.00
+      sy: 0.06
+    thresholds:
+      min_clearance_m: 0.10
+      max_ape_rmse_m: 0.50
+      min_deg_trigger_rate: 0.50
+
+  S4_GLASS_EMERGENCY_BRAKE:
+    description: "Straight high-speed approach directly toward transparent glass panel."
+    world_launch_pkg: "amr_navigation"
+    world_launch_file: "rmf_hotel_nav.launch.py"
+    map_yaml: "rmf_hotel_L1.yaml"
+    start: [23.80, -29.80, -1.5708]
+    goal: [23.80, -32.60, -1.5708]
+    timeout_s: 25.0
+    robot_radius_m: 0.34
+    glass_box:
+      cx: 23.80
+      cy: -32.00
+      sx: 6.00
+      sy: 0.06
+    thresholds:
+      min_clearance_m: 0.10

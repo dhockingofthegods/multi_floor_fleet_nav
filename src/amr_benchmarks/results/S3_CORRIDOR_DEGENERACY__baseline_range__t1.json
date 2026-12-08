@@ -1,0 +1,21 @@
+{
+  "scenario": "S3_CORRIDOR_DEGENERACY",
+  "mode": "baseline_range",
+  "status": 4,
+  "goal_reached": true,
+  "kpi_passed": false,
+  "elapsed_s": 33.29,
+  "path_length_m": 18.17,
+  "dist_to_goal_m": 0.211,
+  "ape_rmse_m": 0.2787,
+  "ape_max_m": 0.498,
+  "rpe_rmse_m": 0.0401,
+  "min_glass_clearance_m": 1.308,
+  "glass_collision": false,
+  "rms_linear_jerk_mps3": 1.668,
+  "rms_angular_jerk_rps3": 3.165,
+  "oscillation_count": 0,
+  "mean_speed_mps": 0.548,
+  "deg_trigger_rate": 0.0,
+  "min_inlier_ratio": 0.554
+}

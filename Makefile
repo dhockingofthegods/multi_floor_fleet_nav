@@ -18,7 +18,7 @@ DOCKER_GUI_FLAGS := \
 	-v /tmp/.X11-unix:/tmp/.X11-unix:rw \
 	$(if $(XAUTHORITY),-e XAUTHORITY=/tmp/.Xauthority -v $(XAUTHORITY):/tmp/.Xauthority:ro,)
 
-.PHONY: docker-build docker-build-vn shell build smoke-test foxglove smoke-gui hospital hospital-foxglove hospital-gui setup-rmf-hotel rmf-hotel rmf-hotel-foxglove rmf-hotel-gui rmf-nav rmf-nav-gui clean
+.PHONY: docker-build docker-build-vn shell build smoke-test foxglove smoke-gui hospital hospital-foxglove hospital-gui setup-rmf-hotel rmf-hotel rmf-hotel-foxglove rmf-hotel-gui rmf-nav rmf-nav-gui benchmark-stage1 clean
 
 docker-build:
 	DOCKER_BUILDKIT=1 docker build --network=host -t $(IMAGE_NAME) -f docker/Dockerfile docker/
@@ -93,6 +93,11 @@ rmf-nav-gui:
 	@[ -n "$(XAUTHORITY)" ] || xhost +local:docker >/dev/null 2>&1 || true
 	docker run $(DOCKER_RUN_FLAGS) $(DOCKER_GUI_FLAGS) $(IMAGE_NAME) \
 		bash -c "ros2 launch amr_navigation rmf_hotel_nav.launch.py headless:=false launch_foxglove:=true lidar_mode:=$(LIDAR_MODE) mode:=ours"
+
+benchmark-stage1:
+	mkdir -p $(WS_DIR)/.gz_fuel_cache
+	docker run $(DOCKER_RUN_FLAGS) $(IMAGE_NAME) \
+		bash -c "ros2 run amr_benchmarks run_stage1_benchmark.py --out-dir /ws/src/amr_benchmarks/results"
 
 clean:
 	rm -rf build install log
