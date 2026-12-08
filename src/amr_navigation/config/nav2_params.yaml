@@ -78,6 +78,7 @@ controller_server:
         - "PathAngleCritic"
         - "PreferForwardCritic"
         - "DegeneracySpeedCritic"
+        - "JerkSmoothCritic"
       ConstraintCritic:
         enabled: true
         cost_power: 1
@@ -141,6 +142,14 @@ controller_server:
         degraded_wz_max: 0.55
         inlier_low_threshold: 0.65
         health_timeout_sec: 2.0
+      JerkSmoothCritic:
+        enabled: true
+        cost_weight: 2.0
+        cost_power: 1
+        linear_jerk_weight: 1.0
+        angular_jerk_weight: 0.35
+        max_linear_jerk: 0.12
+        max_angular_jerk: 0.25
 
 local_costmap:
   local_costmap:
@@ -324,17 +333,17 @@ collision_monitor:
     polygons: ["PolygonStop", "PolygonSlow"]
     PolygonStop:
       type: "polygon"
-      points: "[[0.44, 0.30], [0.44, -0.30], [-0.38, -0.30], [-0.38, 0.30]]"
+      points: "[[0.41, 0.29], [0.41, -0.29], [-0.37, -0.29], [-0.37, 0.29]]"
       action_type: "stop"
-      min_points: 2
+      min_points: 4
       visualize: true
       polygon_pub_topic: "polygon_stop"
       enabled: true
     PolygonSlow:
       type: "polygon"
-      points: "[[0.70, 0.34], [0.70, -0.34], [-0.40, -0.34], [-0.40, 0.34]]"
+      points: "[[0.65, 0.33], [0.65, -0.33], [-0.38, -0.33], [-0.38, 0.33]]"
       action_type: "slowdown"
-      min_points: 2
+      min_points: 4
       slowdown_ratio: 0.45
       visualize: true
       polygon_pub_topic: "polygon_slowdown"

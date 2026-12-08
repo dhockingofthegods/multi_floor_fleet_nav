@@ -25,6 +25,8 @@ find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(tf2_sensor_msgs REQUIRED)
 find_package(tf2_geometry_msgs REQUIRED)
+find_package(xsimd REQUIRED)
+find_package(xtensor REQUIRED)
 
 include_directories(include)
 
@@ -51,12 +53,30 @@ ament_target_dependencies(degeneracy_speed_critic
   amr_msgs
 )
 
+add_library(jerk_smooth_critic SHARED src/jerk_smooth_critic.cpp)
+ament_target_dependencies(jerk_smooth_critic
+  rclcpp
+  rclcpp_lifecycle
+  pluginlib
+  nav2_core
+  nav2_costmap_2d
+  nav2_mppi_controller
+)
+
+target_link_libraries(degeneracy_speed_critic xtensor xtensor::use_xsimd)
+target_link_libraries(jerk_smooth_critic xtensor xtensor::use_xsimd)
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
+  target_compile_options(degeneracy_speed_critic PRIVATE -O3 -mavx2)
+  target_compile_options(jerk_smooth_critic PRIVATE -O3 -mavx2)
+endif()
+
 pluginlib_export_plugin_description_file(nav2_costmap_2d costmap_plugins.xml)
 pluginlib_export_plugin_description_file(nav2_mppi_controller mppi_critics.xml)
 
 install(TARGETS
   glass_hazard_layer
   degeneracy_speed_critic
+  jerk_smooth_critic
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION bin
@@ -71,5 +91,5 @@ install(DIRECTORY config launch
 )
 
 ament_export_include_directories(include)
-ament_export_libraries(glass_hazard_layer degeneracy_speed_critic)
+ament_export_libraries(glass_hazard_layer degeneracy_speed_critic jerk_smooth_critic)
 ament_package()

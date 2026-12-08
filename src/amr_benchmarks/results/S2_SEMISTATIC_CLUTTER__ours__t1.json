@@ -1,0 +1,21 @@
+{
+  "scenario": "S2_SEMISTATIC_CLUTTER",
+  "mode": "ours",
+  "status": -1,
+  "goal_reached": true,
+  "kpi_passed": true,
+  "elapsed_s": 60.01,
+  "path_length_m": 19.07,
+  "dist_to_goal_m": 0.207,
+  "ape_rmse_m": 0.0785,
+  "ape_max_m": 0.1317,
+  "rpe_rmse_m": 0.0158,
+  "min_glass_clearance_m": 0.153,
+  "glass_collision": false,
+  "rms_linear_jerk_mps3": 2.82,
+  "rms_angular_jerk_rps3": 7.185,
+  "oscillation_count": 2,
+  "mean_speed_mps": 0.319,
+  "deg_trigger_rate": 0.0,
+  "min_inlier_ratio": 0.431
+}

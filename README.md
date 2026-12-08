@@ -51,6 +51,7 @@ make rmf-hotel-gui         # 3D Gazebo Harmonic GUI + Foxglove Bridge (ws://loca
 # 5. Run Stage 1 autonomous Nav2 stack (EKF + AMCL + GlassFusion + Custom C++ Nav2 plugins)
 make rmf-nav               # Headless Nav2 + Foxglove
 make rmf-nav-gui           # 3D Gazebo Harmonic GUI + Nav2 + Foxglove
+make benchmark-stage1      # Run 3-way ablation benchmark (baseline vs baseline_range vs ours)
 # Optional: switch 2D LiDAR (default) to 16-beam 3D LiDAR:
 # LIDAR_MODE=3d make rmf-nav-gui
 ```

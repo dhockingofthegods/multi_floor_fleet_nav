@@ -89,6 +89,7 @@ def _launch_setup(context, *args, **kwargs):
         '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
         f'/{ns}/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
         f'/{ns}/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry',
+        f'/{ns}/ground_truth/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry',
         f'/{ns}/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model',
         f'/{ns}/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan',
         f'/{ns}/imu/data@sensor_msgs/msg/Imu[gz.msgs.IMU',

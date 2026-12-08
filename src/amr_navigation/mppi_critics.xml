@@ -1,5 +1,12 @@
-<library path="degeneracy_speed_critic">
-  <class type="mppi::critics::DegeneracySpeedCritic" base_class_type="mppi::critics::CriticFunction">
-    <description>Dynamic MPPI velocity critic driven by live localization degeneracy and map inlier ratio.</description>
-  </class>
-</library>
+<class_libraries>
+  <library path="degeneracy_speed_critic">
+    <class type="mppi::critics::DegeneracySpeedCritic" base_class_type="mppi::critics::CriticFunction">
+      <description>Dynamic MPPI velocity critic driven by live localization degeneracy and map inlier ratio.</description>
+    </class>
+  </library>
+  <library path="jerk_smooth_critic">
+    <class type="mppi::critics::JerkSmoothCritic" base_class_type="mppi::critics::CriticFunction">
+      <description>Motion smoothness MPPI critic penalizing linear and angular jerk across rollouts.</description>
+    </class>
+  </library>
+</class_libraries>
