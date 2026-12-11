@@ -61,6 +61,65 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     ros-jazzy-rmf-lift-msgs \
     ros-jazzy-rmf-door-msgs
 
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    apt-get update && apt-get install -y --no-install-recommends \
+    python3-pandas \
+    && rm -rf /var/lib/apt/lists/*
+
+# Build LightSFM + people_msgs + HuNavSim 2.0 overlay in /opt/hunav_ws
+RUN <<'EOF'
+set -e
+git clone --depth 1 --branch master https://github.com/robotics-upo/lightsfm.git /tmp/lightsfm
+make -C /tmp/lightsfm install
+ldconfig
+rm -rf /tmp/lightsfm
+
+mkdir -p /opt/hunav_ws/src
+git clone --depth 1 --branch ros2 https://github.com/wg-perception/people.git /tmp/people
+mv /tmp/people/people_msgs /opt/hunav_ws/src/people_msgs
+rm -rf /tmp/people /opt/hunav_ws/src/people_msgs/.git
+
+git clone --depth 1 --branch v2.0 https://github.com/robotics-upo/hunav_sim.git /opt/hunav_ws/src/hunav_sim
+rm -rf /opt/hunav_ws/src/hunav_sim/hunav_behavior_tree_generator \
+       /opt/hunav_ws/src/hunav_sim/hunav_rviz2_panel \
+       /opt/hunav_ws/src/hunav_sim/hunav_sim \
+       /opt/hunav_ws/src/hunav_sim/images \
+       /opt/hunav_ws/src/hunav_sim/.git
+
+python3 - <<'PYEOF'
+p = "/opt/hunav_ws/src/hunav_sim/hunav_agent_manager/src/bt_node.cpp"
+s = open(p).read()
+old = '      if (simulator_name_ == "Gazebo Classic") {'
+new = """      if (simulator_name_ == "Gazebo Harmonic") {
+        try {
+          bt_dir_base_ = ament_index_cpp::get_package_share_directory("amr_hunav_bridge") + "/behavior_trees";
+          RCLCPP_INFO(this->get_logger(), "Using Gazebo Harmonic BT dir: %s", bt_dir_base_.c_str());
+        } catch (const ament_index_cpp::PackageNotFoundError &) {
+          RCLCPP_WARN(this->get_logger(), "amr_hunav_bridge package not found");
+        }
+      }
+      else if (simulator_name_ == "Gazebo Classic") {"""
+assert old in s, "missing Gazebo Classic branch"
+s = s.replace(old, new, 1)
+
+g_old = "publisher_ = std::make_unique<BT::Groot2Publisher>(trees_[_agent.id], 5555);"
+g_new = 'try { publisher_ = std::make_unique<BT::Groot2Publisher>(trees_[_agent.id], 5555); } catch (const std::exception & e) { RCLCPP_WARN(this->get_logger(), "Groot2Publisher skipped: %s", e.what()); }'
+assert g_old in s, "missing Groot2Publisher"
+s = s.replace(g_old, g_new, 1)
+
+share_old = '      try {\n        std::string share_dir = ament_index_cpp::get_package_share_directory(package_name);'
+share_new = '      if (!package_name.empty()) try {\n        std::string share_dir = ament_index_cpp::get_package_share_directory(package_name);'
+assert share_old in s, "missing share_dir try"
+s = s.replace(share_old, share_new, 1)
+
+open(p, "w").write(s)
+print("Patched bt_node.cpp successfully")
+PYEOF
+
+bash -c "source /opt/ros/jazzy/setup.bash && cd /opt/hunav_ws && colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release && rm -rf /opt/hunav_ws/build /opt/hunav_ws/log"
+EOF
+
 ENV ROS_DISTRO=jazzy \
     RMW_IMPLEMENTATION=rmw_cyclonedds_cpp \
     CYCLONEDDS_URI=file:///ws/docker/cyclonedds.xml \

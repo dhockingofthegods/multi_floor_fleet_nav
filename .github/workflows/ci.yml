@@ -96,13 +96,28 @@ jobs:
             ros-jazzy-nav2-util \
             ros-jazzy-rosbag2-cpp \
             ros-jazzy-rosbag2-storage-mcap \
+            ros-jazzy-gz-transport-vendor \
+            ros-jazzy-gz-msgs-vendor \
+            libyaml-cpp-dev \
+            git \
             && rm -rf /var/lib/apt/lists/*
+
+      - name: Build hunav_msgs dependency in overlay
+        shell: bash
+        run: |
+          set -e
+          source /opt/ros/jazzy/setup.bash
+          mkdir -p /tmp/hunav_deps/src
+          git clone --depth 1 --branch v2.0 https://github.com/robotics-upo/hunav_sim.git /tmp/hunav_deps/src/hunav_sim
+          cd /tmp/hunav_deps
+          colcon build --packages-select hunav_msgs --cmake-args -DCMAKE_BUILD_TYPE=Release
 
       - name: Build ROS 2 workspace
         shell: bash
         run: |
           set -e
           source /opt/ros/jazzy/setup.bash
+          source /tmp/hunav_deps/install/setup.bash
           colcon build --symlink-install
 
       - name: Verify custom amr_msgs interfaces
@@ -110,6 +125,7 @@ jobs:
         run: |
           set -e
           source /opt/ros/jazzy/setup.bash
+          source /tmp/hunav_deps/install/setup.bash
           source install/setup.bash
           INTERFACES=$(ros2 interface list | grep amr_msgs)
           echo "$INTERFACES"
@@ -133,6 +149,7 @@ jobs:
         run: |
           set -e
           source /opt/ros/jazzy/setup.bash
+          source /tmp/hunav_deps/install/setup.bash
           source install/setup.bash
           xacro src/amr_description/urdf/amr.urdf.xacro robot_ns:=amr_1 lidar_mode:=2d | check_urdf -
           xacro src/amr_description/urdf/amr.urdf.xacro robot_ns:=amr_1 lidar_mode:=3d | check_urdf -
@@ -143,6 +160,7 @@ jobs:
         run: |
           set -e
           source /opt/ros/jazzy/setup.bash
+          source /tmp/hunav_deps/install/setup.bash
           source install/setup.bash
-          colcon test --packages-select amr_msgs amr_description amr_sim_world amr_localization amr_navigation amr_relocalization amr_safety_blackbox amr_fleet_coordinator amr_benchmarks
+          colcon test --packages-select amr_msgs amr_description amr_sim_world amr_localization amr_navigation amr_relocalization amr_safety_blackbox amr_fleet_coordinator amr_benchmarks amr_hunav_bridge
           colcon test-result --verbose
