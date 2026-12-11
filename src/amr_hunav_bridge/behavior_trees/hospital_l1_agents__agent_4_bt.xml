@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root main_tree_to_execute="SurprisedNavTree" BTCPP_format="4">
+  <include path="BTRegularNav.xml" />
+  <BehaviorTree ID="SurprisedNavTree">
+    <Fallback name="SurprisedFallback">
+      <Sequence name="SurNav">
+        <IsRobotVisible agent_id="{id}" distance="4.0" />
+        <Inverter>
+          <TimeExpiredCondition seconds="3.5" ts="{dt}" only_once="true" />
+        </Inverter>
+        <SurprisedNav agent_id="{id}" time_step="{dt}" />
+      </Sequence>
+      <Sequence name="RegNav">
+        <SetBlackboard output_key="agentid" value="{id}" />
+        <SetBlackboard output_key="timestep" value="{dt}" />
+        <SubTree ID="RegularNavTree" id="{agentid}" dt="{timestep}" />
+      </Sequence>
+    </Fallback>
+  </BehaviorTree>
+</root>

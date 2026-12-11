@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root main_tree_to_execute="ThreateningNavTree" BTCPP_format="4">
+  <include path="BTRegularNav.xml" />
+  <BehaviorTree ID="ThreateningNavTree">
+    <Fallback name="ThreateningFallback">
+      <Sequence name="ThreatNav">
+        <IsRobotVisible agent_id="{id}" distance="3.5" />
+        <Inverter>
+          <TimeExpiredCondition seconds="4.0" ts="{dt}" only_once="true" />
+        </Inverter>
+        <BlockRobot agent_id="{id}" time_step="{dt}" front_dist="1.85" duration="4.0" />
+      </Sequence>
+      <Sequence name="RegNav">
+        <SetBlackboard output_key="agentid" value="{id}" />
+        <SetBlackboard output_key="timestep" value="{dt}" />
+        <SubTree ID="RegularNavTree" id="{agentid}" dt="{timestep}" />
+      </Sequence>
+    </Fallback>
+  </BehaviorTree>
+</root>

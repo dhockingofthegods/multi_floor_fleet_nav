@@ -18,7 +18,7 @@ DOCKER_GUI_FLAGS := \
 	-v /tmp/.X11-unix:/tmp/.X11-unix:rw \
 	$(if $(XAUTHORITY),-e XAUTHORITY=/tmp/.Xauthority -v $(XAUTHORITY):/tmp/.Xauthority:ro,)
 
-.PHONY: docker-build docker-build-vn shell build smoke-test foxglove smoke-gui hospital hospital-foxglove hospital-gui setup-rmf-hotel rmf-hotel rmf-hotel-foxglove rmf-hotel-gui rmf-nav rmf-nav-gui rmf-nav-rviz benchmark-stage1 rmf-multifloor-demo stage3-safety-test stage3-fleet-test fleet-demo-gui clean
+.PHONY: docker-build docker-build-vn shell build smoke-test foxglove smoke-gui hospital hospital-foxglove hospital-gui setup-rmf-hotel rmf-hotel rmf-hotel-foxglove rmf-hotel-gui rmf-nav rmf-nav-gui rmf-nav-rviz benchmark-stage1 rmf-multifloor-demo stage3-safety-test stage3-fleet-test fleet-demo-gui rmf-hunav rmf-hunav-gui stage4-hunav-test clean
 
 docker-build:
 	DOCKER_BUILDKIT=1 docker build --network=host -t $(IMAGE_NAME) -f docker/Dockerfile docker/
@@ -123,6 +123,22 @@ fleet-demo-gui:
 	@[ -n "$(XAUTHORITY)" ] || xhost +local:docker >/dev/null 2>&1 || true
 	docker run $(DOCKER_RUN_FLAGS) $(DOCKER_GUI_FLAGS) $(IMAGE_NAME) \
 		bash -c "ros2 launch amr_fleet_coordinator fleet_corridor_demo.launch.py headless:=false"
+
+rmf-hunav:
+	mkdir -p $(WS_DIR)/.gz_fuel_cache
+	docker run $(DOCKER_RUN_FLAGS) $(IMAGE_NAME) \
+		bash -c "ros2 launch amr_hunav_bridge rmf_hunav_demo.launch.py headless:=true launch_foxglove:=true lidar_mode:=$(LIDAR_MODE) mode:=ours"
+
+rmf-hunav-gui:
+	mkdir -p $(WS_DIR)/.gz_fuel_cache
+	@[ -n "$(XAUTHORITY)" ] || xhost +local:docker >/dev/null 2>&1 || true
+	docker run $(DOCKER_RUN_FLAGS) $(DOCKER_GUI_FLAGS) $(IMAGE_NAME) \
+		bash -c "ros2 launch amr_hunav_bridge rmf_hunav_demo.launch.py headless:=false launch_foxglove:=true lidar_mode:=$(LIDAR_MODE) mode:=ours"
+
+stage4-hunav-test:
+	mkdir -p $(WS_DIR)/.gz_fuel_cache
+	docker run $(DOCKER_RUN_FLAGS) $(IMAGE_NAME) \
+		bash -c "ros2 launch amr_hunav_bridge rmf_hunav_demo.launch.py headless:=true launch_foxglove:=false lidar_mode:=$(LIDAR_MODE) mode:=ours >/tmp/s8_hunav.log 2>&1 & SIM_PID=\$$!; trap 'kill \$$SIM_PID 2>/dev/null || true' EXIT; ros2 run amr_benchmarks run_stage4_hunav_test.py --out-json /ws/src/amr_benchmarks/results/stage4_hunav_demo.json"
 
 clean:
 	rm -rf build install log

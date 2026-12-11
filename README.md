@@ -22,7 +22,8 @@ hospital_amr_fleet/
 │   ├── amr_navigation/        # [Stage 1/2] Nav2 (Smac, MPPI, Route, STVL) + Custom BT nodes
 │   ├── amr_fleet_coordinator/ # [Stage 3] Priority Reservation Server & Passing Bay yielding
 │   ├── amr_safety_blackbox/   # [Stage 3] Intrinsic watchdog & rolling MCAP blackbox
-│   └── amr_benchmarks/        # [Stage 3] Automated CI scenarios + evo trajectory eval
+│   ├── amr_hunav_bridge/      # [Stage 4] HuNavSim 2.0 BT+SFM crowd bridge & evaluator
+│   └── amr_benchmarks/        # [Stage 3/4] Automated CI scenarios + social KPI eval
 ├── Makefile
 └── README.md
 ```
@@ -56,6 +57,8 @@ make rmf-multifloor-demo   # Launch 3D GUI + Nav2 + Stage 2 3-Gate Floor Verific
 make stage3-safety-test    # Run Stage 3 S6 Fault MRM E-Stop & MCAP Blackbox test
 make stage3-fleet-test     # Run Stage 3 S7 Dual-Robot VDA 5050 Passing Bay deadlock test
 make fleet-demo-gui        # Launch 3D Gazebo GUI with 2-robot narrow corridor demo
+make rmf-hunav-gui         # Launch 3D Gazebo GUI + Nav2 + HuNavSim 2.0 5-pedestrian crowd
+make stage4-hunav-test     # Run Stage 4 HuNavSim 2.0 automated crowd & LiDAR check
 # Optional: switch 2D LiDAR (default) to 16-beam 3D LiDAR:
 # LIDAR_MODE=3d make rmf-nav-gui
 ```

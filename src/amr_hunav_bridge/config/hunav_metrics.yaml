@@ -1,0 +1,40 @@
+hunav_evaluator_node:
+  ros__parameters:
+    use_sim_time: true
+    frequency: 0.0
+    result_file: 'hospital_l1_metrics'
+    result_path: '/ws/src/amr_benchmarks/results/hunav/'
+    metrics:
+      time_to_reach_goal: true
+      path_length: true
+      cumulative_heading_changes: true
+      avg_distance_to_closest_person: true
+      minimum_distance_to_people: true
+      intimate_space_intrusions: true
+      personal_space_intrusions: true
+      social_space_intrusions: true
+      group_intimate_space_intrusions: false
+      group_personal_space_intrusions: false
+      group_social_space_intrusions: false
+      completed: true
+      minimum_distance_to_target: true
+      final_distance_to_target: true
+      robot_on_person_collision: true
+      person_on_robot_collision: true
+      time_not_moving: true
+      avg_robot_linear_speed: true
+      avg_robot_angular_speed: true
+      avg_acceleration: true
+      avg_overacceleration: true
+      avg_pedestrian_velocity: true
+      avg_closest_pedestrian_velocity: true
+      social_force_on_agents: true
+      social_force_on_robot: true
+      social_work: true
+      obstacle_force_on_robot: false
+      obstacle_force_on_agents: false
+      danger_fear_cost: true
+      danger_panic_cost: true
+      surprise_visibility_cost: false
+      surprise_shock_cost: false
+      surprise_react_cost: false
