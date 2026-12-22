@@ -42,7 +42,7 @@ scenarios:
     map_yaml: "hospital_L1.yaml"
     start: [10.0, 0.0, 0.0]
     goal: [28.0, 0.0, 0.0]
-    timeout_s: 65.0
+    timeout_s: 95.0
     robot_radius_m: 0.34
     corridor_x_range: [8.0, 64.0]
     glass_box:

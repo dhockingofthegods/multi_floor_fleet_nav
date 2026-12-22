@@ -47,7 +47,7 @@ struct RobotTrack
   bool yielding{false};
   std::string assigned_bay;
   std::string yielding_to;
-  std::chrono::steady_clock::time_point last_pose_mono;
+  rclcpp::Time last_pose_time{0, 0, RCL_ROS_TIME};
 };
 
 /**
@@ -105,8 +105,8 @@ public:
         &FleetCoordinatorNode::onRequestPassage, this,
         std::placeholders::_1, std::placeholders::_2));
 
-    watchdog_timer_ = this->create_wall_timer(
-      std::chrono::milliseconds(200),
+    watchdog_timer_ = rclcpp::create_timer(
+      this, this->get_clock(), std::chrono::milliseconds(200),
       std::bind(&FleetCoordinatorNode::onWatchdog, this));
 
     RCLCPP_INFO(
@@ -142,7 +142,7 @@ private:
     rt.y = msg->pose.position.y;
     rt.yaw = yawFromQuat(msg->pose.orientation);
     rt.has_pose = true;
-    rt.last_pose_mono = std::chrono::steady_clock::now();
+    rt.last_pose_time = this->get_clock()->now();
   }
 
   MutexZone * findZone(const std::string & zid)

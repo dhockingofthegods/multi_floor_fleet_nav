@@ -1,0 +1,33 @@
+{
+  "scenario": "S8_HUNAV_CROWD",
+  "agent_count": 5,
+  "max_agent_displacements_m": {
+    "1": 3.08,
+    "2": 3.703,
+    "3": 3.544,
+    "4": 4.321,
+    "5": 3.318
+  },
+  "all_agents_moved": true,
+  "lidar_human_hits": 6425,
+  "nav_status": 4,
+  "goal_reached": true,
+  "final_dist_to_goal_m": 0.087,
+  "min_robot_human_dist_m": 0.658,
+  "collisions": 0,
+  "evaluator_files": [
+    "hospital_l1_metrics.csv",
+    "hospital_l1_metrics_beh_1.csv",
+    "hospital_l1_metrics_beh_1_steps_hospital_l1_crowd_1.csv",
+    "hospital_l1_metrics_beh_2.csv",
+    "hospital_l1_metrics_beh_2_steps_hospital_l1_crowd_1.csv",
+    "hospital_l1_metrics_beh_3.csv",
+    "hospital_l1_metrics_beh_3_steps_hospital_l1_crowd_1.csv",
+    "hospital_l1_metrics_beh_5.csv",
+    "hospital_l1_metrics_beh_5_steps_hospital_l1_crowd_1.csv",
+    "hospital_l1_metrics_beh_6.csv",
+    "hospital_l1_metrics_beh_6_steps_hospital_l1_crowd_1.csv",
+    "hospital_l1_metrics_steps_hospital_l1_crowd_1.csv"
+  ],
+  "passed": true
+}

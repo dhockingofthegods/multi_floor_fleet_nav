@@ -98,6 +98,8 @@ jobs:
             ros-jazzy-rosbag2-storage-mcap \
             ros-jazzy-gz-transport-vendor \
             ros-jazzy-gz-msgs-vendor \
+            ros-jazzy-rmf-lift-msgs \
+            qtbase5-dev \
             libyaml-cpp-dev \
             git \
             && rm -rf /var/lib/apt/lists/*
@@ -131,12 +133,20 @@ jobs:
           echo "$INTERFACES"
           for iface in \
             amr_msgs/msg/FleetDirective \
+            amr_msgs/msg/VdaOrder \
+            amr_msgs/msg/VdaInstantAction \
+            amr_msgs/msg/VdaRobotState \
+            amr_msgs/msg/FleetOrderStatus \
+            amr_msgs/msg/FleetSnapshot \
             amr_msgs/msg/LocalizationHealth \
             amr_msgs/msg/SafetyState \
             amr_msgs/srv/DumpBlackbox \
             amr_msgs/srv/InjectFault \
             amr_msgs/srv/RequestPassage \
             amr_msgs/srv/VerifyFloor \
+            amr_msgs/srv/SubmitDeliveryOrder \
+            amr_msgs/srv/CancelOrder \
+            amr_msgs/srv/AcquireElevator \
             amr_msgs/action/GlobalRelocalize; do
             echo "$INTERFACES" | grep -qxE "[[:space:]]*$iface" || {
               echo "MISSING INTERFACE: $iface"
@@ -162,5 +172,5 @@ jobs:
           source /opt/ros/jazzy/setup.bash
           source /tmp/hunav_deps/install/setup.bash
           source install/setup.bash
-          colcon test --packages-select amr_msgs amr_description amr_sim_world amr_localization amr_navigation amr_relocalization amr_safety_blackbox amr_fleet_coordinator amr_benchmarks amr_hunav_bridge
+          colcon test --packages-select amr_msgs amr_description amr_sim_world amr_localization amr_navigation amr_relocalization amr_safety_blackbox amr_fleet_coordinator amr_fms_qt amr_benchmarks amr_hunav_bridge
           colcon test-result --verbose

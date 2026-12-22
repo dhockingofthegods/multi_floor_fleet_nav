@@ -3,21 +3,27 @@
   "passed": true,
   "boot_state": 0,
   "boot_estop": false,
-  "pre_fault_max_speed_mps": 0.473,
+  "pre_fault_max_speed_mps": 0.423,
   "phase_a_occlusion": {
     "critical_triggered": true,
-    "critical_latency_s": 0.0,
-    "stop_latency_s": 0.351,
+    "critical_latency_s": 0.1,
+    "stop_latency_s": 0.35,
     "fault_code": "LIDAR_OCCLUSION",
-    "mcap_file_path": "/ws/src/amr_benchmarks/results/blackbox/LIDAR_OCCLUSION_20261208_073736_576/LIDAR_OCCLUSION_20261208_073736_576_0.mcap",
-    "mcap_bytes": 2938982,
+    "mcap_file_path": "/ws/src/amr_benchmarks/results/blackbox/LIDAR_OCCLUSION_20261221_082643_489/LIDAR_OCCLUSION_20261221_082643_489_0.mcap",
+    "mcap_bytes": 2923292,
     "bag_info_valid_mcap": true,
-    "bag_message_count": 2035,
+    "bag_message_count": 1892,
     "recovered_to_nominal": true
   },
   "phase_b_pose_jump": {
     "critical_triggered": true,
+    "critical_latency_s": 0.25,
+    "stop_latency_s": 0.25,
     "fault_code": "POSE_JUMP",
-    "min_scan_inlier_ratio": 0.561
+    "min_scan_inlier_ratio": 0.547,
+    "mcap_file_path": "/ws/src/amr_benchmarks/results/blackbox/POSE_JUMP_20261221_082652_090/POSE_JUMP_20261221_082652_090_0.mcap",
+    "mcap_bytes": 5643193,
+    "bag_info_valid_mcap": true,
+    "bag_message_count": 3692
   }
 }

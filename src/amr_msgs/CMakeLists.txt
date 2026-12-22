@@ -15,10 +15,18 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/LocalizationHealth.msg"
   "msg/SafetyState.msg"
   "msg/FleetDirective.msg"
+  "msg/VdaOrder.msg"
+  "msg/VdaInstantAction.msg"
+  "msg/VdaRobotState.msg"
+  "msg/FleetOrderStatus.msg"
+  "msg/FleetSnapshot.msg"
   "srv/VerifyFloor.srv"
   "srv/RequestPassage.srv"
   "srv/DumpBlackbox.srv"
   "srv/InjectFault.srv"
+  "srv/SubmitDeliveryOrder.srv"
+  "srv/CancelOrder.srv"
+  "srv/AcquireElevator.srv"
   "action/GlobalRelocalize.action"
   DEPENDENCIES std_msgs geometry_msgs action_msgs
 )

@@ -1,0 +1,145 @@
+world_name: "sim_world"
+floor_height_m: 8.0
+
+lift:
+  name: "Lift1"
+  cabin_x: 19.77
+  cabin_y: -18.93
+  wait_x: 19.77
+  wait_y: -21.80
+  staging_x: 17.50
+  staging_y: -21.80
+  enter_yaw: 1.5708
+  exit_yaw: -1.5708
+
+robots:
+  - id: "amr_1"
+    start_floor: 1
+    x: 15.50
+    y: -29.50
+    z: 0.12
+    yaw: 0.0
+    charger_station: "L1_CHARGER"
+  - id: "amr_2"
+    start_floor: 2
+    x: 14.00
+    y: -21.00
+    z: 8.12
+    yaw: 0.0
+    charger_station: "L2_WARD_WEST"
+
+stations:
+  - id: "L1_PHARMACY"
+    label: "Pharmacy (L1)"
+    floor: 1
+    x: 15.50
+    y: -29.50
+    yaw: 0.0
+    kind: "pharmacy"
+  - id: "L1_LOBBY"
+    label: "Lobby Reception (L1)"
+    floor: 1
+    x: 19.50
+    y: -29.50
+    yaw: 0.0
+    kind: "station"
+  - id: "L1_LAB"
+    label: "Clinical Lab (L1)"
+    floor: 1
+    x: 15.50
+    y: -35.00
+    yaw: 0.0
+    kind: "lab"
+  - id: "L1_WAITING_WEST"
+    label: "West Waiting (L1)"
+    floor: 1
+    x: 11.00
+    y: -27.00
+    yaw: 0.0
+    kind: "ward"
+  - id: "L1_CHARGER"
+    label: "Charger Dock (L1)"
+    floor: 1
+    x: 14.00
+    y: -21.00
+    yaw: 0.0
+    kind: "charger"
+  - id: "L1_LIFT1_WAIT"
+    label: "Lift1 Lobby (L1)"
+    floor: 1
+    x: 19.77
+    y: -21.80
+    yaw: 1.5708
+    kind: "lift"
+
+  - id: "L2_WARD_WEST"
+    label: "Ward West (L2)"
+    floor: 2
+    x: 14.00
+    y: -21.00
+    yaw: 0.0
+    kind: "ward"
+  - id: "L2_WARD_SOUTH"
+    label: "Ward South (L2)"
+    floor: 2
+    x: 14.00
+    y: -27.00
+    yaw: 0.0
+    kind: "ward"
+  - id: "L2_NURSE_STATION"
+    label: "Nurse Station (L2)"
+    floor: 2
+    x: 20.00
+    y: -33.00
+    yaw: 0.0
+    kind: "nurse"
+  - id: "L2_INFUSION_ROOM"
+    label: "Infusion Room (L2)"
+    floor: 2
+    x: 11.00
+    y: -33.00
+    yaw: 0.0
+    kind: "ward"
+  - id: "L2_LIFT1_WAIT"
+    label: "Lift1 Lobby (L2)"
+    floor: 2
+    x: 19.77
+    y: -21.80
+    yaw: 1.5708
+    kind: "lift"
+
+  - id: "L3_ICU_WEST"
+    label: "ICU West (L3)"
+    floor: 3
+    x: 14.00
+    y: -21.00
+    yaw: 0.0
+    kind: "icu"
+  - id: "L3_SURGERY_PREP"
+    label: "Surgery Prep (L3)"
+    floor: 3
+    x: 14.00
+    y: -27.00
+    yaw: 0.0
+    kind: "ward"
+  - id: "L3_NURSE_STATION"
+    label: "Nurse Station (L3)"
+    floor: 3
+    x: 20.00
+    y: -33.00
+    yaw: 0.0
+    kind: "nurse"
+  - id: "L3_RECOVERY"
+    label: "Recovery Room (L3)"
+    floor: 3
+    x: 11.00
+    y: -33.00
+    yaw: 0.0
+    kind: "ward"
+  - id: "L3_LIFT1_WAIT"
+    label: "Lift1 Lobby (L3)"
+    floor: 3
+    x: 19.77
+    y: -21.80
+    yaw: 1.5708
+    kind: "lift"

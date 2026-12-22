@@ -213,12 +213,14 @@ class FloorVerificationServer(Node):
         resp.gate3_lidar_pass = bool(gate3)
         resp.approved_to_exit = bool(gate1 and gate2 and gate3)
 
-        alt_est_floor = int(round(measured_z / self.floor_height_m)) + self.start_floor
+        alt_est_floor = int(round(measured_z / self.floor_height_m)) + 1
         alt_est_floor = max(1, min(3, alt_est_floor))
         resp.estimated_floor = int(vpr_res["estimated_floor"]) if vpr_res["estimated_floor"] > 0 else alt_est_floor
         resp.visual_margin_ratio = float(vpr_res["margin_ratio"])
         resp.lidar_inlier_ratio = float(inlier_ratio)
 
+        # Return configured elevator cabin reference prior paired with live TF yaw
+        # (full 2D scan-matching pose refinement is not yet implemented).
         resp.verified_pose.header.stamp = self.get_clock().now().to_msg()
         resp.verified_pose.header.frame_id = "map"
         resp.verified_pose.pose.pose.position.x = self.cabin_x
@@ -241,7 +243,7 @@ class FloorVerificationServer(Node):
         min_margin = float(req.min_margin_ratio) if req.min_margin_ratio > 0.0 else self.vpr_min_margin
 
         fb = GlobalRelocalize.Feedback()
-        fb.stage = "FAISS_RETRIEVAL"
+        fb.stage = "GLOBAL_VPR_RETRIEVAL"
         fb.views_collected = 1 if self.latest_rgb is not None else 0
         fb.current_best_score = 0.0
         goal_handle.publish_feedback(fb)
@@ -252,7 +254,7 @@ class FloorVerificationServer(Node):
             else {"estimated_floor": 0, "best_score": 0.0, "second_score": 0.0, "margin_ratio": 1.0}
         )
 
-        fb.stage = "LIGHTGLUE_MATCH"
+        fb.stage = "LOCAL_ORB_RANSAC_MATCH"
         fb.current_best_score = float(vpr_res["best_score"])
         goal_handle.publish_feedback(fb)
 

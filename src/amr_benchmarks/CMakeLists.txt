@@ -9,6 +9,7 @@ install(PROGRAMS
   scripts/run_stage3_safety_test.py
   scripts/run_stage3_fleet_test.py
   scripts/run_stage4_hunav_test.py
+  scripts/run_stage5_fms_test.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

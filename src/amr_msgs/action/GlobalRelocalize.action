@@ -16,6 +16,6 @@ float32 second_floor_score
 float32 elapsed_sec
 ---
 # Feedback
-string stage                    # "FAISS_RETRIEVAL", "LIGHTGLUE_MATCH", "LIDAR_VERIFY", "ACTIVE_ROTATE"
+string stage                    # "GLOBAL_VPR_RETRIEVAL", "LOCAL_ORB_RANSAC_MATCH", "LIDAR_VERIFY", "ACTIVE_ROTATE"
 uint8 views_collected
 float32 current_best_score

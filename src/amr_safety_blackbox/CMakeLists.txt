@@ -20,7 +20,7 @@ find_package(rosbag2_storage REQUIRED)
 
 add_executable(fault_injector_node src/fault_injector_node.cpp)
 ament_target_dependencies(fault_injector_node
-  rclcpp std_msgs geometry_msgs nav_msgs amr_msgs
+  rclcpp std_msgs geometry_msgs nav_msgs sensor_msgs amr_msgs
 )
 
 add_executable(mcap_blackbox_node src/mcap_blackbox_node.cpp)

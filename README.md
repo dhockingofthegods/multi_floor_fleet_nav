@@ -17,9 +17,9 @@ hospital_amr_fleet/
 │   ├── amr_msgs/              # Custom ROS 2 msgs, srvs, and actions
 │   ├── amr_description/       # Differential-drive AMR URDF/Xacro + 2D/3D LiDAR + 6 sensors
 │   ├── amr_sim_world/         # 3-floor worlds (lightweight hospital & Open-RMF hotel + Fuel)
-│   ├── amr_localization/      # [Stage 1] EKF + slam_toolbox + degeneracy-aware wrapper
-│   ├── amr_relocalization/    # [Stage 2] Shared ONNX MegaLoc + FAISS + LightGlue server
-│   ├── amr_navigation/        # [Stage 1/2] Nav2 (Smac, MPPI, Route, STVL) + Custom BT nodes
+│   ├── amr_localization/      # [Stage 1] EKF + AMCL + glass fusion + PCA degeneracy monitor
+│   ├── amr_relocalization/    # [Stage 2] 3-Gate verifier (Baro + Pyramid/ORB VPR + LiDAR; ONNX hook)
+│   ├── amr_navigation/        # [Stage 1/2] Nav2 (SmacHybrid, MPPI) + GlassLayer & 2 MPPI critics
 │   ├── amr_fleet_coordinator/ # [Stage 3] Priority Reservation Server & Passing Bay yielding
 │   ├── amr_safety_blackbox/   # [Stage 3] Intrinsic watchdog & rolling MCAP blackbox
 │   ├── amr_hunav_bridge/      # [Stage 4] HuNavSim 2.0 BT+SFM crowd bridge & evaluator

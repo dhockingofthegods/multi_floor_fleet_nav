@@ -32,6 +32,8 @@ public:
     robot_ns_ = this->declare_parameter<std::string>("robot_ns", "amr_1");
     global_frame_ = this->declare_parameter<std::string>("global_frame", "map");
     base_frame_ = this->declare_parameter<std::string>("base_frame", robot_ns_ + "/base_footprint");
+    map_topic_ = this->declare_parameter<std::string>("map_topic", "/map");
+    amcl_pose_topic_ = this->declare_parameter<std::string>("amcl_pose_topic", "/amcl_pose");
     current_floor_ = static_cast<uint8_t>(this->declare_parameter<int>("current_floor", 1));
     degeneracy_ratio_threshold_ =
       this->declare_parameter<double>("degeneracy_ratio_threshold", 0.12);
@@ -65,7 +67,7 @@ public:
       });
 
     amcl_sub_ = this->create_subscription<geometry_msgs::msg::PoseWithCovarianceStamped>(
-      "/amcl_pose", 10,
+      amcl_pose_topic_, 10,
       [this](const geometry_msgs::msg::PoseWithCovarianceStamped::SharedPtr msg) {
         std::lock_guard<std::mutex> lock(data_mutex_);
         prev_amcl_ = latest_amcl_;
@@ -75,15 +77,16 @@ public:
       });
 
     map_sub_ = this->create_subscription<nav_msgs::msg::OccupancyGrid>(
-      "/map", map_qos,
+      map_topic_, map_qos,
       [this](const nav_msgs::msg::OccupancyGrid::SharedPtr msg) {
         std::lock_guard<std::mutex> lock(data_mutex_);
         latest_map_ = msg;
       });
 
     const auto period = std::chrono::duration<double>(1.0 / std::max(1.0, publish_rate_hz_));
-    timer_ = this->create_wall_timer(
-      std::chrono::duration_cast<std::chrono::milliseconds>(period),
+    timer_ = rclcpp::create_timer(
+      this, this->get_clock(),
+      std::chrono::duration_cast<std::chrono::nanoseconds>(period),
       std::bind(&DegeneracyMonitorNode::onTimer, this));
 
     RCLCPP_INFO(
@@ -109,7 +112,7 @@ private:
     const nav_msgs::msg::OccupancyGrid::SharedPtr & map)
   {
     if (!scan || !map || map->data.empty()) {
-      return 1.0;
+      return 0.0;
     }
     const std::string scan_frame =
       scan->header.frame_id.empty() ? (robot_ns_ + "/lidar_link") : scan->header.frame_id;
@@ -118,7 +121,7 @@ private:
       tf_scan_to_map = tf_buffer_->lookupTransform(
         global_frame_, scan_frame, tf2::TimePointZero);
     } catch (const tf2::TransformException &) {
-      return 1.0;
+      return 0.0;
     }
 
     const double res = map->info.resolution;
@@ -217,14 +220,25 @@ private:
       cur_odom = latest_odom_at_amcl_;
     }
 
-    if (!scan || scan->ranges.empty()) {
+    if (!scan || scan->ranges.empty() || !map || map->data.empty()) {
       return;
+    }
+
+    // Hold off publishing until map->scan TF exists once so startup grace does not false-trip
+    if (!tf_initialized_) {
+      const std::string scan_frame =
+        scan->header.frame_id.empty() ? (robot_ns_ + "/lidar_link") : scan->header.frame_id;
+      if (!tf_buffer_->canTransform(global_frame_, scan_frame, tf2::TimePointZero)) {
+        return;
+      }
+      tf_initialized_ = true;
     }
 
     const size_t n = scan->ranges.size();
     size_t occluded = 0;
-    std::vector<std::array<double, 2>> pts;
-    pts.reserve(n);
+    std::vector<std::array<double, 2>> pts(n, {0.0, 0.0});
+    std::vector<uint8_t> valid(n, 0);
+    size_t valid_count = 0;
 
     for (size_t i = 0; i < n; ++i) {
       const float r = scan->ranges[i];
@@ -234,27 +248,96 @@ private:
       }
       const double a =
         static_cast<double>(scan->angle_min) + static_cast<double>(i) * scan->angle_increment;
-      pts.push_back({r * std::cos(a), r * std::sin(a)});
+      pts[i] = {r * std::cos(a), r * std::sin(a)};
+      valid[i] = 1;
+      ++valid_count;
     }
 
     // Build normalized 2x2 translational Hessian H = (1/M) * sum(n_k n_k^T)
+    // using local sliding-window PCA normals (robust against ~10mm LiDAR noise
+    // when adjacent ray spacing along corridor walls is < 10mm).
     double h00 = 0.0;
     double h01 = 0.0;
     double h11 = 0.0;
     int norm_count = 0;
-    for (size_t i = 1; i < pts.size(); ++i) {
-      const double dx = pts[i][0] - pts[i - 1][0];
-      const double dy = pts[i][1] - pts[i - 1][1];
-      const double seg_len = std::hypot(dx, dy);
-      if (seg_len < 0.005 || seg_len > 0.35) {
-        continue;
+    constexpr size_t kHalfWin = 8;
+    constexpr size_t kWinSize = 2 * kHalfWin + 1;
+
+    if (n >= kWinSize) {
+      for (size_t i = kHalfWin; i + kHalfWin < n; ++i) {
+        bool window_ok = true;
+        double sum_x = 0.0;
+        double sum_y = 0.0;
+        for (size_t j = i - kHalfWin; j <= i + kHalfWin; ++j) {
+          if (!valid[j]) {
+            window_ok = false;
+            break;
+          }
+          if (j > i - kHalfWin) {
+            const double d = std::hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]);
+            if (d > 0.25) {
+              window_ok = false;
+              break;
+            }
+          }
+          sum_x += pts[j][0];
+          sum_y += pts[j][1];
+        }
+        if (!window_ok) {
+          continue;
+        }
+
+        const double chord = std::hypot(
+          pts[i + kHalfWin][0] - pts[i - kHalfWin][0],
+          pts[i + kHalfWin][1] - pts[i - kHalfWin][1]);
+        if (chord < 0.10 || chord > 2.0) {
+          continue;
+        }
+
+        const double mx = sum_x / static_cast<double>(kWinSize);
+        const double my = sum_y / static_cast<double>(kWinSize);
+        double cxx = 0.0;
+        double cxy = 0.0;
+        double cyy = 0.0;
+        for (size_t j = i - kHalfWin; j <= i + kHalfWin; ++j) {
+          const double dx = pts[j][0] - mx;
+          const double dy = pts[j][1] - my;
+          cxx += dx * dx;
+          cxy += dx * dy;
+          cyy += dy * dy;
+        }
+        cxx /= static_cast<double>(kWinSize);
+        cxy /= static_cast<double>(kWinSize);
+        cyy /= static_cast<double>(kWinSize);
+
+        const double ctr = cxx + cyy;
+        const double cdf = cxx - cyy;
+        const double cdisc = std::sqrt(std::max(0.0, cdf * cdf + 4.0 * cxy * cxy));
+        const double ev_max = 0.5 * (ctr + cdisc);
+        const double ev_min = std::max(0.0, 0.5 * (ctr - cdisc));
+        if (ev_max < 1e-4 || (ev_min / ev_max) > 0.08) {
+          continue;
+        }
+
+        double nx = 0.0;
+        double ny = 1.0;
+        if (std::abs(cxy) > 1e-8 || std::abs(cxx - ev_min) > 1e-8) {
+          nx = cxy;
+          ny = ev_min - cxx;
+          const double nn = std::hypot(nx, ny);
+          if (nn > 1e-9) {
+            nx /= nn;
+            ny /= nn;
+          } else {
+            nx = 0.0;
+            ny = 1.0;
+          }
+        }
+        h00 += nx * nx;
+        h01 += nx * ny;
+        h11 += ny * ny;
+        ++norm_count;
       }
-      const double nx = -dy / seg_len;
-      const double ny = dx / seg_len;
-      h00 += nx * nx;
-      h01 += nx * ny;
-      h11 += ny * ny;
-      ++norm_count;
     }
 
     double lambda_1 = 0.5;
@@ -289,7 +372,7 @@ private:
         v2x = -v1y;
         v2y = v1x;
       }
-    } else if (pts.size() < 20) {
+    } else if (valid_count < 20) {
       lambda_1 = 0.0;
       lambda_2 = 0.0;
     }
@@ -330,6 +413,8 @@ private:
   std::string robot_ns_;
   std::string global_frame_;
   std::string base_frame_;
+  std::string map_topic_;
+  std::string amcl_pose_topic_;
   uint8_t current_floor_{1};
   double degeneracy_ratio_threshold_{0.12};
   double lambda_min_threshold_{0.08};
@@ -347,6 +432,7 @@ private:
   rclcpp::Subscription<nav_msgs::msg::OccupancyGrid>::SharedPtr map_sub_;
   rclcpp::TimerBase::SharedPtr timer_;
 
+  bool tf_initialized_{false};
   std::mutex data_mutex_;
   sensor_msgs::msg::LaserScan::SharedPtr latest_scan_;
   nav_msgs::msg::OccupancyGrid::SharedPtr latest_map_;

@@ -1,0 +1,15 @@
+string item_name
+uint8 task_type
+uint8 priority
+string pickup_station
+uint8 pickup_floor
+geometry_msgs/Pose pickup_pose
+string dropoff_station
+uint8 dropoff_floor
+geometry_msgs/Pose dropoff_pose
+string preferred_robot_id
+---
+bool accepted
+string order_id
+string assigned_robot_id
+string message

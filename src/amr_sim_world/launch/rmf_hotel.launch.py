@@ -1,5 +1,5 @@
 import os
-from ament_index_python.packages import get_package_share_directory
+from ament_index_python.packages import get_package_prefix, get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (
     DeclareLaunchArgument,
@@ -22,6 +22,7 @@ def _launch_setup(context, *args, **kwargs):
     headless = LaunchConfiguration('headless').perform(context).lower() == 'true'
     follow_robot = LaunchConfiguration('follow_robot').perform(context).lower() == 'true'
     publish_odom_tf = LaunchConfiguration('publish_odom_tf').perform(context).lower() == 'true'
+    use_fault_proxy = LaunchConfiguration('use_fault_proxy').perform(context).lower() == 'true'
     launch_foxglove = LaunchConfiguration('launch_foxglove')
     spawn_x = LaunchConfiguration('spawn_x').perform(context)
     spawn_y = LaunchConfiguration('spawn_y').perform(context)
@@ -37,6 +38,7 @@ def _launch_setup(context, *args, **kwargs):
     set_plugin_path = SetEnvironmentVariable(
         name='GZ_SIM_SYSTEM_PLUGIN_PATH',
         value=':'.join(filter(None, [
+            os.path.join(get_package_prefix('amr_sim_world'), 'lib'),
             '/opt/ros/jazzy/lib',
             '/opt/ros/jazzy/lib/rmf_building_sim_gz_plugins',
             os.environ.get('GZ_SIM_SYSTEM_PLUGIN_PATH', ''),
@@ -122,15 +124,22 @@ def _launch_setup(context, *args, **kwargs):
             f'/{ns}/scan/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked'
         )
 
+    bridge_remappings = [
+        (f'/{ns}/tf', '/tf'),
+    ]
+    if use_fault_proxy:
+        bridge_remappings.extend([
+            (f'/{ns}/scan', f'/{ns}/scan_raw'),
+            (f'/{ns}/odom', f'/{ns}/odom_raw'),
+        ])
+
     gz_bridge = Node(
         package='ros_gz_bridge',
         executable='parameter_bridge',
         name='rmf_hotel_gz_bridge',
         output='screen',
         arguments=bridge_args,
-        remappings=[
-            (f'/{ns}/tf', '/tf'),
-        ],
+        remappings=bridge_remappings,
         parameters=[{'use_sim_time': True}],
     )
 
@@ -238,6 +247,7 @@ def generate_launch_description():
         DeclareLaunchArgument('headless', default_value='true'),
         DeclareLaunchArgument('follow_robot', default_value='true'),
         DeclareLaunchArgument('publish_odom_tf', default_value='true'),
+        DeclareLaunchArgument('use_fault_proxy', default_value='false'),
         DeclareLaunchArgument('launch_foxglove', default_value='false'),
         DeclareLaunchArgument('spawn_x', default_value='19.77'),
         DeclareLaunchArgument('spawn_y', default_value='-21.80'),

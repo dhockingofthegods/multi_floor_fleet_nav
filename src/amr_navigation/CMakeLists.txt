@@ -20,6 +20,8 @@ find_package(nav2_common REQUIRED)
 find_package(nav2_util REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
+find_package(nav_msgs REQUIRED)
+find_package(visualization_msgs REQUIRED)
 find_package(amr_msgs REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
@@ -63,6 +65,17 @@ ament_target_dependencies(jerk_smooth_critic
   nav2_mppi_controller
 )
 
+add_executable(dynamic_obstacle_tracker_node src/dynamic_obstacle_tracker_node.cpp)
+ament_target_dependencies(dynamic_obstacle_tracker_node
+  rclcpp
+  nav_msgs
+  sensor_msgs
+  geometry_msgs
+  visualization_msgs
+  tf2
+  tf2_ros
+)
+
 target_link_libraries(degeneracy_speed_critic xtensor xtensor::use_xsimd)
 target_link_libraries(jerk_smooth_critic xtensor xtensor::use_xsimd)
 if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
@@ -80,6 +93,11 @@ install(TARGETS
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION bin
+)
+
+install(TARGETS
+  dynamic_obstacle_tracker_node
+  DESTINATION lib/${PROJECT_NAME}
 )
 
 install(DIRECTORY include/

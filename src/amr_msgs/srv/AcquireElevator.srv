@@ -1,0 +1,16 @@
+uint8 PHASE_RESERVE = 0
+uint8 PHASE_WAIT_BOARDING = 1
+uint8 PHASE_BOARDED_RIDE = 2
+uint8 PHASE_RELEASE = 3
+
+string robot_id
+uint8 from_floor
+uint8 to_floor
+bool release
+uint8 phase
+---
+bool granted
+bool ready
+string holder_robot_id
+string lift_phase
+string message

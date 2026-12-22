@@ -20,6 +20,7 @@
     </plugin>
     <plugin filename="liblift.so" name="lift">
     </plugin>
+    <plugin filename="libamr_lift_cmd_sanitizer.so" name="amr_lift_cmd_sanitizer" />
     <scene>
       <ambient>1 1 1</ambient>
       <background>0.8 0.8 0.8</background>

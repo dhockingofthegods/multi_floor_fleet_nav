@@ -101,7 +101,7 @@
       </visual>
       <collision>
         <geometry>
-          <cylinder radius="${wheel_r}" length="${wheel_w}"/>
+          <sphere radius="${wheel_r}"/>
         </geometry>
       </collision>
       <xacro:cylinder_inertia m="1.5" r="${wheel_r}" h="${wheel_w}"/>
@@ -110,8 +110,6 @@
     <gazebo reference="${prefix}_wheel_link">
       <mu1>1.2</mu1>
       <mu2>1.0</mu2>
-      <kp>1000000.0</kp>
-      <kd>100.0</kd>
     </gazebo>
   </xacro:macro>
 
@@ -123,7 +121,7 @@
     <joint name="${prefix}_caster_joint" type="fixed">
       <parent link="base_link"/>
       <child link="${prefix}_caster_link"/>
-      <origin xyz="${x_offset} 0 ${-wheel_r + caster_r}" rpy="0 0 0"/>
+      <origin xyz="${x_offset} 0 ${-wheel_r + caster_r + 0.002}" rpy="0 0 0"/>
     </joint>
 
     <link name="${prefix}_caster_link">

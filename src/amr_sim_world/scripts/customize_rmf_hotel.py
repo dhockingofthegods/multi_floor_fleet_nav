@@ -14,6 +14,25 @@ def _ensure_plugin(world: ET.Element, filename: str, name: str, inner_xml: str =
     world.insert(0, el)
 
 
+def _ensure_plugin_after(
+    world: ET.Element,
+    anchor_filename: str,
+    filename: str,
+    name: str,
+    inner_xml: str = "",
+) -> None:
+    for plugin in world.findall("plugin"):
+        if plugin.attrib.get("name") == name or plugin.attrib.get("filename") == filename:
+            return
+    el = ET.fromstring(f'<plugin filename="{filename}" name="{name}">{inner_xml}</plugin>')
+    children = list(world)
+    for idx, child in enumerate(children):
+        if child.tag == "plugin" and child.attrib.get("filename") == anchor_filename:
+            world.insert(idx + 1, el)
+            return
+    world.insert(0, el)
+
+
 def _make_static_box(
     model_name: str,
     x: float,
@@ -90,6 +109,7 @@ def customize(raw_path: str, out_world: str, out_yaml: str) -> None:
     )
     _ensure_plugin(world, "gz-sim-imu-system", "gz::sim::systems::Imu")
     _ensure_plugin(world, "gz-sim-air-pressure-system", "gz::sim::systems::AirPressure")
+    _ensure_plugin_after(world, "liblift.so", "libamr_lift_cmd_sanitizer.so", "amr_lift_cmd_sanitizer")
 
     # 2. Remove embedded RMF slotcar demo robots
     removed = []

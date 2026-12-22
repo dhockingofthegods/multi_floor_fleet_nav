@@ -94,10 +94,9 @@ private:
           return;
         }
         const auto now_mono = std::chrono::steady_clock::now();
-        int64_t stamp_ns = this->now().nanoseconds();
+        int64_t stamp_ns = this->get_clock()->now().nanoseconds();
         if (stamp_ns <= 0) {
-          stamp_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
-            now_mono.time_since_epoch()).count();
+          return;
         }
         const size_t sz = msg->size();
 
@@ -105,10 +104,12 @@ private:
         buffer_.push_back(BufferedRecord{topic, type, std::move(msg), stamp_ns, now_mono, sz});
         total_bytes_ += sz;
 
-        const auto cutoff = now_mono - std::chrono::duration_cast<std::chrono::steady_clock::duration>(
-          std::chrono::duration<double>(buffer_duration_sec_));
+        const int64_t duration_ns = static_cast<int64_t>(buffer_duration_sec_ * 1e9);
+        const int64_t ros_cutoff_ns = stamp_ns - duration_ns;
         while (!buffer_.empty() &&
-          (buffer_.front().mono_stamp < cutoff || total_bytes_ > max_buffer_bytes_))
+          (buffer_.front().ros_stamp_ns > stamp_ns ||
+          buffer_.front().ros_stamp_ns < ros_cutoff_ns ||
+          total_bytes_ > max_buffer_bytes_))
         {
           total_bytes_ -= buffer_.front().byte_size;
           buffer_.pop_front();
@@ -145,17 +146,39 @@ private:
       std::clamp(static_cast<double>(req->post_trigger_sec), 0.2, 6.0) : 2.0;
 
     const auto trigger_mono = std::chrono::steady_clock::now();
-    std::this_thread::sleep_for(std::chrono::duration<double>(post_sec));
-    const auto end_mono = std::chrono::steady_clock::now();
-    const auto start_mono = trigger_mono -
-      std::chrono::duration_cast<std::chrono::steady_clock::duration>(
-      std::chrono::duration<double>(pre_sec));
+    int64_t trigger_ros_ns = this->get_clock()->now().nanoseconds();
+    if (trigger_ros_ns <= 0) {
+      trigger_ros_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
+        trigger_mono.time_since_epoch()).count();
+    }
+    const int64_t post_ns = static_cast<int64_t>(post_sec * 1e9);
+    const int64_t end_ros_ns = trigger_ros_ns + post_ns;
+    const auto wall_cap = trigger_mono + std::chrono::duration<double>(std::max(15.0, post_sec * 8.0));
+    while (rclcpp::ok() && std::chrono::steady_clock::now() < wall_cap) {
+      const int64_t cur_ns = this->get_clock()->now().nanoseconds();
+      if (cur_ns > 0 && cur_ns >= end_ros_ns) {
+        break;
+      }
+      if (cur_ns == 0 &&
+        std::chrono::duration<double>(std::chrono::steady_clock::now() - trigger_mono).count() >= post_sec)
+      {
+        break;
+      }
+      std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+
+    int64_t end_ns = this->get_clock()->now().nanoseconds();
+    if (end_ns <= 0) {
+      end_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
+        std::chrono::steady_clock::now().time_since_epoch()).count();
+    }
+    const int64_t start_ns = trigger_ros_ns - static_cast<int64_t>(pre_sec * 1e9);
 
     std::vector<BufferedRecord> snapshot;
     {
       std::lock_guard<std::mutex> lock(buf_mutex_);
       for (const auto & rec : buffer_) {
-        if (rec.mono_stamp >= start_mono && rec.mono_stamp <= end_mono) {
+        if (rec.ros_stamp_ns >= start_ns && rec.ros_stamp_ns <= end_ns) {
           snapshot.push_back(rec);
         }
       }

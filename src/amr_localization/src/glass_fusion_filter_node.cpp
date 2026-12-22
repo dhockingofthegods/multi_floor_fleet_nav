@@ -144,18 +144,24 @@ private:
         continue;
       }
 
-      // Compute median LiDAR distance along ultrasonic cone [theta_us +/- arc_half_angle_]
+      // Compare near-closest LiDAR rays in a slightly wider cone [theta_us +/- (arc_half_angle_ + 0.05)]
+      // to absorb ultrasonic-to-LiDAR parallax and reject opaque pedestrians clipping cone edges.
+      // Keep clamping indices limited to [theta_us +/- arc_half_angle_].
       std::vector<double> cone_ranges;
       std::vector<size_t> cone_indices;
       const size_t n_rays = scan->ranges.size();
+      const double compare_half_angle = arc_half_angle_ + 0.05;
       cone_indices.reserve(64);
-      cone_ranges.reserve(64);
+      cone_ranges.reserve(96);
 
       for (size_t idx = 0; idx < n_rays; ++idx) {
         const double angle =
           static_cast<double>(scan->angle_min) + static_cast<double>(idx) * scan->angle_increment;
-        if (std::abs(normalizeAngle(angle - theta_us)) <= arc_half_angle_) {
-          cone_indices.push_back(idx);
+        const double diff = std::abs(normalizeAngle(angle - theta_us));
+        if (diff <= compare_half_angle) {
+          if (diff <= arc_half_angle_) {
+            cone_indices.push_back(idx);
+          }
           const float lr = scan->ranges[idx];
           if (std::isfinite(lr) && lr >= scan->range_min) {
             cone_ranges.push_back(static_cast<double>(lr));
@@ -169,9 +175,12 @@ private:
         continue;
       }
       std::sort(cone_ranges.begin(), cone_ranges.end());
-      const double median_lidar = cone_ranges[cone_ranges.size() / 2];
+      const size_t near_idx = std::min(
+        cone_ranges.size() - 1,
+        std::max<size_t>(2, cone_ranges.size() / 10));
+      const double near_min_lidar = cone_ranges[near_idx];
 
-      if (median_lidar > d_us_lidar + discrepancy_threshold_) {
+      if (near_min_lidar > d_us_lidar + discrepancy_threshold_) {
         // Clamp LiDAR rays so transparent glass is not marked clear or used as long wall
         for (size_t idx : cone_indices) {
           const float cur = filtered.ranges[idx];

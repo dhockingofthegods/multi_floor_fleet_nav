@@ -270,7 +270,8 @@ class ScenarioEvaluator(Node):
         )
         min_inlier = min((h[3] for h in self.health_samples), default=1.0)
 
-        goal_reached = (status == GoalStatus.STATUS_SUCCEEDED) or (dist_to_goal <= 0.35)
+        # Require Nav2 ACTION STATUS_SUCCEEDED so timeouts near the goal cannot falsely pass
+        goal_reached = (status == GoalStatus.STATUS_SUCCEEDED)
         passed = (
             (not glass_collision)
             and min_clearance >= float(thresholds.get("min_clearance_m", 0.08))

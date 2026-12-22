@@ -2,8 +2,8 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>amr_fleet_coordinator</name>
-  <version>1.0.0</version>
-  <description>Stage 3 C++17 VDA 5050 Base/Horizon Multi-Robot Anti-Deadlock Fleet Coordinator.</description>
+  <version>1.1.0</version>
+  <description>VDA 5050 Multi-Floor Multi-Robot Fleet Dispatcher, Elevator Arbiter &amp; Corridor Coordinator.</description>
   <maintainer email="dhockingofthegods@gmail.com">dhoc</maintainer>
   <license>Apache-2.0</license>
 
@@ -14,6 +14,9 @@
   <depend>geometry_msgs</depend>
   <depend>nav_msgs</depend>
   <depend>amr_msgs</depend>
+  <depend>rmf_lift_msgs</depend>
+  <depend>ament_index_cpp</depend>
+  <depend>yaml-cpp</depend>
 
   <exec_depend>python3-rclpy</exec_depend>
   <exec_depend>launch</exec_depend>

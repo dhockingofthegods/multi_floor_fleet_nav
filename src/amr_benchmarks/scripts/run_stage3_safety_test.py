@@ -45,6 +45,9 @@ class Stage3SafetyEvaluator(Node):
         self.inject_cli = self.create_client(InjectFault, "/amr_1/inject_fault")
         self.nav_cli = ActionClient(self, NavigateToPose, "/navigate_to_pose")
 
+    def _sim_now(self) -> float:
+        return self.get_clock().now().nanoseconds * 1e-9
+
     def _on_gt(self, msg: Odometry) -> None:
         p = msg.pose.pose.position
         t = msg.twist.twist
@@ -107,6 +110,20 @@ class Stage3SafetyEvaluator(Node):
         return fut.done() and bool(fut.result().applied)
 
 
+def _inspect_mcap(mcap_path: str) -> tuple[bool, int, int]:
+    bag_dir = os.path.dirname(mcap_path) if mcap_path else ""
+    bag_info_ok = False
+    bag_msg_count = 0
+    mcap_bytes = os.path.getsize(mcap_path) if mcap_path and os.path.isfile(mcap_path) else 0
+    if bag_dir and os.path.isdir(bag_dir):
+        info_out = subprocess.check_output(["ros2", "bag", "info", bag_dir], text=True)
+        bag_info_ok = ("Storage id:        mcap" in info_out) or ("mcap" in info_out)
+        for line in info_out.splitlines():
+            if line.strip().startswith("Messages:"):
+                bag_msg_count = int(line.split(":", 1)[1].strip())
+    return bag_info_ok, bag_msg_count, int(mcap_bytes)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out-json", default="/ws/src/amr_benchmarks/results/stage3_s6_fault_mrm.json")
@@ -144,55 +161,49 @@ def main() -> int:
             time.sleep(0.1)
         report["pre_fault_max_speed_mps"] = round(pre_motion_speed, 3)
 
-        print("2. Phase A: Injecting LIDAR_OCCLUSION (severity=0.75, duration=6.0s)...", flush=True)
+        print("2. Phase A: Injecting upstream LIDAR_OCCLUSION (severity=0.75, duration=6.0s)...", flush=True)
+        # Capture sim timestamp BEFORE inject_fault RPC so latency never collapses to 0.0
+        t_inj_sim = node._sim_now()
         assert node.inject_fault("LIDAR_OCCLUSION", 0.75, 6.0)
-        t_inj = time.time()
+        t_inj_wall = time.time()
         crit_time_s = None
         stop_time_s = None
         crit_fault_code = ""
 
-        while time.time() - t_inj < 7.0:
+        while time.time() - t_inj_wall < 12.0:
             st = node.safety_state
             if st is not None and st.state == SafetyState.CRITICAL_LOST and st.estop_active:
+                now_sim = node._sim_now()
                 if crit_time_s is None:
-                    crit_time_s = time.time() - t_inj
+                    crit_time_s = max(0.0, now_sim - t_inj_sim)
                     crit_fault_code = st.fault_code
                 if node.gt_speed < 0.05 and stop_time_s is None:
-                    stop_time_s = time.time() - t_inj
+                    stop_time_s = max(0.0, now_sim - t_inj_sim)
                     break
             time.sleep(0.05)
 
-        # Wait up to 6s for async MCAP dump callback to populate last_blackbox_path
+        # Wait up to 10s wall time for async sim-clock MCAP dump callback
         mcap_path = ""
         t_bb = time.time()
-        while time.time() - t_bb < 6.0:
+        while time.time() - t_bb < 10.0:
             if node.safety_state and node.safety_state.last_blackbox_path:
                 mcap_path = node.safety_state.last_blackbox_path
                 break
             time.sleep(0.1)
 
-        bag_dir = os.path.dirname(mcap_path) if mcap_path else ""
-        bag_info_ok = False
-        bag_msg_count = 0
-        mcap_bytes = os.path.getsize(mcap_path) if mcap_path and os.path.isfile(mcap_path) else 0
-        if bag_dir and os.path.isdir(bag_dir):
-            info_out = subprocess.check_output(["ros2", "bag", "info", bag_dir], text=True)
-            bag_info_ok = ("Storage id:        mcap" in info_out) or ("mcap" in info_out)
-            for line in info_out.splitlines():
-                if line.strip().startswith("Messages:"):
-                    bag_msg_count = int(line.split(":", 1)[1].strip())
+        bag_info_ok, bag_msg_count, mcap_bytes = _inspect_mcap(mcap_path)
 
         print(
-            f"   Phase A trigger: crit_dt={crit_time_s}, stop_dt={stop_time_s}, "
+            f"   Phase A trigger: crit_dt={crit_time_s}s (sim), stop_dt={stop_time_s}s (sim), "
             f"fault={crit_fault_code}, mcap={mcap_path} ({mcap_bytes} B, msgs={bag_msg_count})",
             flush=True,
         )
 
-        # Wait for LIDAR_OCCLUSION auto-clear + hysteresis recovery -> NOMINAL
-        print("3. Waiting for fault auto-clear & MRM recovery -> NOMINAL...", flush=True)
+        # Wait for LIDAR_OCCLUSION auto-clear + sim-clock hysteresis recovery -> NOMINAL
+        print("3. Waiting for fault auto-clear & intrinsic MRM recovery -> NOMINAL...", flush=True)
         recovered_nominal = False
         t_rec = time.time()
-        while time.time() - t_rec < 15.0:
+        while time.time() - t_rec < 25.0:
             st = node.safety_state
             if st is not None and st.state == SafetyState.NOMINAL and not st.estop_active:
                 recovered_nominal = True
@@ -211,26 +222,60 @@ def main() -> int:
         }
 
         print("4. Phase B: Injecting real AMCL POSE_JUMP (severity=2.5m, duration=5.0s)...", flush=True)
+        prev_bb_path = mcap_path
+        t_jump_sim = node._sim_now()
         assert node.inject_fault("POSE_JUMP", 2.5, 5.0)
-        t_jump = time.time()
-        jump_crit = False
+        t_jump_wall = time.time()
+        jump_crit_dt = None
+        jump_stop_dt = None
         jump_fault = ""
         jump_inlier = 1.0
-        while time.time() - t_jump < 8.0:
+        while time.time() - t_jump_wall < 15.0:
             st = node.safety_state
             hl = node.health
             if hl is not None:
                 jump_inlier = min(jump_inlier, float(hl.scan_inlier_ratio))
             if st is not None and st.state == SafetyState.CRITICAL_LOST and st.estop_active:
-                jump_crit = True
-                jump_fault = st.fault_code
-                break
+                now_sim = node._sim_now()
+                if jump_crit_dt is None:
+                    jump_crit_dt = max(0.0, now_sim - t_jump_sim)
+                    jump_fault = st.fault_code
+                if node.gt_speed < 0.05 and jump_stop_dt is None:
+                    jump_stop_dt = max(0.0, now_sim - t_jump_sim)
+                    break
             time.sleep(0.05)
 
+        jump_mcap_path = ""
+        t_jbb = time.time()
+        while time.time() - t_jbb < 10.0:
+            if (
+                node.safety_state
+                and node.safety_state.last_blackbox_path
+                and node.safety_state.last_blackbox_path != prev_bb_path
+            ):
+                jump_mcap_path = node.safety_state.last_blackbox_path
+                break
+            time.sleep(0.1)
+
+        j_bag_ok, j_msg_count, j_mcap_bytes = _inspect_mcap(jump_mcap_path)
+
+        print(
+            f"   Phase B trigger: crit_dt={jump_crit_dt}s (sim), stop_dt={jump_stop_dt}s (sim), "
+            f"fault={jump_fault}, min_inlier={jump_inlier:.3f}, "
+            f"mcap={jump_mcap_path} ({j_mcap_bytes} B, msgs={j_msg_count})",
+            flush=True,
+        )
+
         report["phase_b_pose_jump"] = {
-            "critical_triggered": bool(jump_crit),
+            "critical_triggered": jump_crit_dt is not None,
+            "critical_latency_s": round(jump_crit_dt, 3) if jump_crit_dt is not None else None,
+            "stop_latency_s": round(jump_stop_dt, 3) if jump_stop_dt is not None else None,
             "fault_code": jump_fault,
             "min_scan_inlier_ratio": round(jump_inlier, 3),
+            "mcap_file_path": jump_mcap_path,
+            "mcap_bytes": int(j_mcap_bytes),
+            "bag_info_valid_mcap": bool(j_bag_ok),
+            "bag_message_count": int(j_msg_count),
         }
 
         # Cancel any leftover Nav2 goal cleanly
@@ -248,6 +293,7 @@ def main() -> int:
             report["boot_state"] == 0
             and not report["boot_estop"]
             and pa["critical_triggered"]
+            and pa["fault_code"] == "LIDAR_OCCLUSION"
             and pa["stop_latency_s"] is not None
             and pa["stop_latency_s"] < 1.8
             and pa["mcap_bytes"] > 0
@@ -255,6 +301,12 @@ def main() -> int:
             and pa["bag_message_count"] > 0
             and pa["recovered_to_nominal"]
             and pb["critical_triggered"]
+            and pb["fault_code"] == "POSE_JUMP"
+            and pb["stop_latency_s"] is not None
+            and pb["stop_latency_s"] < 2.0
+            and pb["mcap_bytes"] > 0
+            and pb["bag_info_valid_mcap"]
+            and pb["bag_message_count"] > 0
         )
 
         os.makedirs(os.path.dirname(os.path.abspath(args.out_json)), exist_ok=True)

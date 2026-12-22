@@ -1,0 +1,24 @@
+{
+  "scenario": "STAGE5_MULTIFLOOR_FMS",
+  "passed": true,
+  "test_a_l2_nearest": {
+    "order_id": "ORD-0001",
+    "assigned_robot": "amr_2",
+    "final_status": 4,
+    "passed": true
+  },
+  "test_b_cross_floor_l1_to_l3": {
+    "order_id": "ORD-0002",
+    "assigned_robot": "amr_1",
+    "final_status": 4,
+    "amr1_final_floor": 3,
+    "passed": true
+  },
+  "test_c_failover_reassign": {
+    "order_id": "ORD-0003",
+    "initial_robot": "amr_2",
+    "reassigned_to": "amr_1",
+    "reassigned_count_delta": 1,
+    "passed": true
+  }
+}

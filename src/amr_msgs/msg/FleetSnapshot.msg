@@ -1,0 +1,11 @@
+std_msgs/Header header
+VdaRobotState[] robots
+FleetOrderStatus[] orders
+string lift_holder_robot_id
+uint8 lift_current_floor
+string lift_door_state
+uint32 completed_orders
+uint32 reassigned_orders
+uint32 active_faults
+string lift_phase
+string lift_bms_session

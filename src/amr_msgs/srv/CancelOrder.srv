@@ -1,0 +1,5 @@
+string order_id
+string reason
+---
+bool cancelled
+string message

@@ -24,12 +24,16 @@ void GlassHazardLayer::onInitialize()
   declareParameter("persistence_sec", rclcpp::ParameterValue(30.0));
   declareParameter("glass_padding_m", rclcpp::ParameterValue(0.08));
   declareParameter("max_points", rclcpp::ParameterValue(4000));
+  declareParameter("cost_value", rclcpp::ParameterValue(static_cast<int>(nav2_costmap_2d::LETHAL_OBSTACLE)));
 
   node->get_parameter(name_ + ".enabled", enabled_);
   node->get_parameter(name_ + ".topic", topic_);
   node->get_parameter(name_ + ".persistence_sec", persistence_sec_);
   node->get_parameter(name_ + ".glass_padding_m", glass_padding_m_);
   node->get_parameter(name_ + ".max_points", max_points_);
+  int cost_val_tmp = static_cast<int>(nav2_costmap_2d::LETHAL_OBSTACLE);
+  node->get_parameter(name_ + ".cost_value", cost_val_tmp);
+  cost_value_ = static_cast<unsigned char>(std::clamp(cost_val_tmp, 0, 254));
 
   cloud_sub_ = node->create_subscription<sensor_msgs::msg::PointCloud2>(
     topic_, rclcpp::SensorDataQoS(),
@@ -38,8 +42,9 @@ void GlassHazardLayer::onInitialize()
   current_ = true;
   RCLCPP_INFO(
     node->get_logger(),
-    "GlassHazardLayer '%s' initialized (topic=%s, persistence=%.1fs, pad=%.2fm)",
-    name_.c_str(), topic_.c_str(), persistence_sec_, glass_padding_m_);
+    "GlassHazardLayer '%s' initialized (topic=%s, persistence=%.1fs, pad=%.2fm, cost=%u)",
+    name_.c_str(), topic_.c_str(), persistence_sec_, glass_padding_m_,
+    static_cast<unsigned int>(cost_value_));
 }
 
 void GlassHazardLayer::onGlassCloud(const sensor_msgs::msg::PointCloud2::SharedPtr msg)
@@ -173,10 +178,11 @@ void GlassHazardLayer::updateCosts(
         const int nx = cx + dx;
         const int ny = cy + dy;
         if (nx >= min_i && nx < max_i && ny >= min_j && ny < max_j) {
-          master_grid.setCost(
-            static_cast<unsigned int>(nx),
-            static_cast<unsigned int>(ny),
-            nav2_costmap_2d::LETHAL_OBSTACLE);
+          const unsigned int ux = static_cast<unsigned int>(nx);
+          const unsigned int uy = static_cast<unsigned int>(ny);
+          const unsigned char prev = master_grid.getCost(ux, uy);
+          const unsigned char base = (prev == nav2_costmap_2d::NO_INFORMATION) ? 0 : prev;
+          master_grid.setCost(ux, uy, std::max(base, cost_value_));
         }
       }
     }

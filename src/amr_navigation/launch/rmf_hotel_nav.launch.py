@@ -23,6 +23,7 @@ def generate_launch_description():
             'headless': LaunchConfiguration('headless'),
             'launch_foxglove': LaunchConfiguration('launch_foxglove'),
             'publish_odom_tf': 'false',
+            'use_fault_proxy': LaunchConfiguration('launch_safety'),
             'spawn_x': LaunchConfiguration('init_x'),
             'spawn_y': LaunchConfiguration('init_y'),
             'spawn_z': '0.12',
@@ -66,6 +67,7 @@ def generate_launch_description():
         launch_arguments={
             'robot_ns': LaunchConfiguration('robot_ns'),
             'use_sim_time': 'true',
+            'use_fault_proxy': LaunchConfiguration('launch_safety'),
         }.items(),
     )
 

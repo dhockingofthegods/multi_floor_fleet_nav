@@ -121,7 +121,7 @@ bash -c "source /opt/ros/jazzy/setup.bash && cd /opt/hunav_ws && colcon build --
 EOF
 
 ENV ROS_DISTRO=jazzy \
-    RMW_IMPLEMENTATION=rmw_cyclonedds_cpp \
+    RMW_IMPLEMENTATION=rmw_fastrtps_cpp \
     CYCLONEDDS_URI=file:///ws/docker/cyclonedds.xml \
     NVIDIA_VISIBLE_DEVICES=all \
     NVIDIA_DRIVER_CAPABILITIES=all \

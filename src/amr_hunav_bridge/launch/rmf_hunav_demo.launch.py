@@ -1,7 +1,7 @@
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction, TimerAction
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
@@ -47,6 +47,8 @@ def _launch_setup(context, *args, **kwargs):
         executable='hunav_agent_manager',
         name='hunav_agent_manager',
         output='screen',
+        respawn=True,
+        respawn_delay=2.0,
         parameters=[{
             'use_sim_time': True,
             'publish_tf': False,
@@ -82,7 +84,7 @@ def _launch_setup(context, *args, **kwargs):
     return [
         nav_sim,
         hunav_loader,
-        hunav_agent_manager,
+        TimerAction(period=3.0, actions=[hunav_agent_manager]),
         hunav_gz_bridge,
         hunav_evaluator,
     ]

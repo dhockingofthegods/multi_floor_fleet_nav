@@ -1,7 +1,10 @@
 #include <algorithm>
 #include <array>
+#include <cctype>
 #include <chrono>
 #include <cmath>
+#include <fstream>
+#include <limits>
 #include <memory>
 #include <mutex>
 #include <sstream>
@@ -94,7 +97,7 @@ std::string gzModelName(const hunav_msgs::msg::Agent & a)
   return "hunav_agent_" + std::to_string(a.id);
 }
 
-std::string buildHumanSdf(const hunav_msgs::msg::Agent & a)
+std::string buildHumanSdf(const hunav_msgs::msg::Agent & a, double floor_z)
 {
   const auto c = skinRgb(a.skin);
   std::ostringstream ss;
@@ -103,7 +106,7 @@ std::string buildHumanSdf(const hunav_msgs::msg::Agent & a)
      << "<model name='" << gzModelName(a) << "'>"
      << "<static>true</static>"
      << "<pose>" << a.position.position.x << " " << a.position.position.y
-     << " 0 0 0 " << a.yaw << "</pose>"
+     << " " << floor_z << " 0 0 " << a.yaw << "</pose>"
      << "<link name='body'>"
      // Full-height cylinder collider so Gazebo 2D gpu_lidar, Ultrasonics & Depth Camera see humans
      << "<collision name='body_col'>"
@@ -153,6 +156,14 @@ public:
   : Node("hunav_gz_bridge_node")
   {
     robot_ns_ = this->declare_parameter<std::string>("robot_ns", "amr_1");
+    robot_namespaces_ = this->declare_parameter<std::vector<std::string>>(
+      "robot_namespaces", std::vector<std::string>{});
+    if (robot_namespaces_.empty()) {
+      robot_namespaces_.push_back(robot_ns_);
+    }
+    floor_z_ = this->declare_parameter<double>("floor_z", 0.0);
+    floor_z_tolerance_ = this->declare_parameter<double>("floor_z_tolerance", 2.0);
+    map_yaml_path_ = this->declare_parameter<std::string>("map_yaml_path", "");
     world_name_ = this->declare_parameter<std::string>("world_name", "sim_world");
     update_rate_hz_ = this->declare_parameter<double>("update_rate_hz", 20.0);
     spawn_humans_ = this->declare_parameter<bool>("spawn_humans", true);
@@ -171,38 +182,163 @@ public:
       throw std::runtime_error("Failed to load HuNav agents YAML: " + agents_yaml_path_);
     }
 
-    auto map_qos = rclcpp::QoS(rclcpp::KeepLast(1)).transient_local().reliable();
-    map_sub_ = this->create_subscription<nav_msgs::msg::OccupancyGrid>(
-      "/map", map_qos,
-      [this](const nav_msgs::msg::OccupancyGrid::SharedPtr msg) {
-        std::lock_guard<std::mutex> lock(data_mutex_);
-        latest_map_ = msg;
-      });
+    if (!map_yaml_path_.empty()) {
+      latest_map_ = loadStaticMapFromYaml(map_yaml_path_);
+      if (!latest_map_) {
+        throw std::runtime_error("Failed to load static map YAML: " + map_yaml_path_);
+      }
+      RCLCPP_INFO(
+        this->get_logger(),
+        "Loaded static floor map '%s' (%ux%u, res=%.3f, floor_z=%.2f)",
+        map_yaml_path_.c_str(),
+        latest_map_->info.width,
+        latest_map_->info.height,
+        latest_map_->info.resolution,
+        floor_z_);
+    } else {
+      auto map_qos = rclcpp::QoS(rclcpp::KeepLast(1)).transient_local().reliable();
+      map_sub_ = this->create_subscription<nav_msgs::msg::OccupancyGrid>(
+        "/map", map_qos,
+        [this](const nav_msgs::msg::OccupancyGrid::SharedPtr msg) {
+          std::lock_guard<std::mutex> lock(data_mutex_);
+          latest_map_ = msg;
+        });
+    }
 
-    robot_odom_sub_ = this->create_subscription<nav_msgs::msg::Odometry>(
-      "/" + robot_ns_ + "/ground_truth/odom", 10,
-      [this](const nav_msgs::msg::Odometry::SharedPtr msg) {
-        std::lock_guard<std::mutex> lock(data_mutex_);
-        latest_robot_odom_ = msg;
-      });
+    // World-side perception for pedestrians only; robots NEVER read from HuNav or ground_truth.
+    for (const auto & ns : robot_namespaces_) {
+      const std::string topic = "/" + ns + "/ground_truth/odom";
+      robot_odom_subs_.push_back(
+        this->create_subscription<nav_msgs::msg::Odometry>(
+          topic, 10,
+          [this, ns](const nav_msgs::msg::Odometry::SharedPtr msg) {
+            std::lock_guard<std::mutex> lock(data_mutex_);
+            robot_odoms_[ns] = msg;
+          }));
+    }
 
     markers_pub_ = this->create_publisher<visualization_msgs::msg::MarkerArray>(
       "/hunav/markers", 10);
     compute_cli_ = this->create_client<hunav_msgs::srv::ComputeAgents>("/compute_agents");
 
     const auto period = std::chrono::duration<double>(1.0 / std::max(5.0, update_rate_hz_));
-    step_timer_ = this->create_wall_timer(
+    step_timer_ = rclcpp::create_timer(
+      this, this->get_clock(),
       std::chrono::duration_cast<std::chrono::nanoseconds>(period),
       std::bind(&HunavGzBridgeNode::onTimer, this));
 
     RCLCPP_INFO(
       this->get_logger(),
-      "HunavGzBridgeNode ready: %zu agents, world='%s', robot='%s', wait_for_gui=%s",
-      agents_.agents.size(), world_name_.c_str(), robot_ns_.c_str(),
+      "HunavGzBridgeNode ready: %zu agents, world='%s', robots=%zu, floor_z=%.2f, static_map=%s, wait_for_gui=%s",
+      agents_.agents.size(), world_name_.c_str(), robot_namespaces_.size(), floor_z_,
+      map_yaml_path_.empty() ? "false" : "true",
       wait_for_gui_ready_ ? "true" : "false");
   }
 
 private:
+  nav_msgs::msg::OccupancyGrid::SharedPtr loadStaticMapFromYaml(const std::string & yaml_path)
+  {
+    YAML::Node meta = YAML::LoadFile(yaml_path);
+    if (!meta["image"] || !meta["resolution"] || !meta["origin"]) {
+      RCLCPP_ERROR(this->get_logger(), "Map YAML missing required keys: %s", yaml_path.c_str());
+      return nullptr;
+    }
+    std::string image_path = meta["image"].as<std::string>();
+    if (!image_path.empty() && image_path[0] != '/') {
+      const auto pos = yaml_path.find_last_of('/');
+      const std::string dir = (pos == std::string::npos) ? "." : yaml_path.substr(0, pos);
+      image_path = dir + "/" + image_path;
+    }
+    const double res = meta["resolution"].as<double>();
+    const auto origin = meta["origin"];
+    const double ox = origin[0].as<double>();
+    const double oy = origin[1].as<double>();
+    const double occ_thresh = meta["occupied_thresh"] ? meta["occupied_thresh"].as<double>() : 0.65;
+    const double free_thresh = meta["free_thresh"] ? meta["free_thresh"].as<double>() : 0.196;
+    const int negate = meta["negate"] ? meta["negate"].as<int>() : 0;
+
+    std::ifstream ifs(image_path, std::ios::binary);
+    if (!ifs.is_open()) {
+      RCLCPP_ERROR(this->get_logger(), "Cannot open PGM image: %s", image_path.c_str());
+      return nullptr;
+    }
+    auto nextToken = [&ifs]() -> std::string {
+      int c = ifs.get();
+      while (c != EOF) {
+        if (c == '#') {
+          while (c != EOF && c != '\n') {
+            c = ifs.get();
+          }
+          c = ifs.get();
+          continue;
+        }
+        if (std::isspace(static_cast<unsigned char>(c))) {
+          c = ifs.get();
+          continue;
+        }
+        break;
+      }
+      std::string tok;
+      while (c != EOF && !std::isspace(static_cast<unsigned char>(c)) && c != '#') {
+        tok.push_back(static_cast<char>(c));
+        c = ifs.get();
+      }
+      if (c == '#') {
+        while (c != EOF && c != '\n') {
+          c = ifs.get();
+        }
+      }
+      return tok;
+    };
+
+    const std::string magic = nextToken();
+    if (magic != "P5") {
+      RCLCPP_ERROR(this->get_logger(), "Unsupported PGM format '%s' in %s (expected P5)", magic.c_str(), image_path.c_str());
+      return nullptr;
+    }
+    const int width = std::stoi(nextToken());
+    const int height = std::stoi(nextToken());
+    const int maxval = std::stoi(nextToken());
+    if (width <= 0 || height <= 0 || maxval <= 0 || maxval > 255) {
+      RCLCPP_ERROR(this->get_logger(), "Invalid PGM dimensions/maxval in %s", image_path.c_str());
+      return nullptr;
+    }
+
+    const size_t nbytes = static_cast<size_t>(width) * static_cast<size_t>(height);
+    std::vector<unsigned char> raw(nbytes);
+    ifs.read(reinterpret_cast<char *>(raw.data()), static_cast<std::streamsize>(nbytes));
+    if (static_cast<size_t>(ifs.gcount()) != nbytes) {
+      RCLCPP_ERROR(this->get_logger(), "Truncated PGM data in %s", image_path.c_str());
+      return nullptr;
+    }
+
+    auto grid = std::make_shared<nav_msgs::msg::OccupancyGrid>();
+    grid->header.frame_id = "map";
+    grid->info.resolution = static_cast<float>(res);
+    grid->info.width = static_cast<uint32_t>(width);
+    grid->info.height = static_cast<uint32_t>(height);
+    grid->info.origin.position.x = ox;
+    grid->info.origin.position.y = oy;
+    grid->info.origin.position.z = floor_z_;
+    grid->info.origin.orientation.w = 1.0;
+    grid->data.resize(nbytes, -1);
+
+    for (int py = 0; py < height; ++py) {
+      const int gy = height - 1 - py;
+      for (int px = 0; px < width; ++px) {
+        const double p = static_cast<double>(raw[static_cast<size_t>(py * width + px)]);
+        const double occ = negate ? (p / 255.0) : ((255.0 - p) / 255.0);
+        int8_t val = -1;
+        if (occ > occ_thresh) {
+          val = 100;
+        } else if (occ < free_thresh) {
+          val = 0;
+        }
+        grid->data[static_cast<size_t>(gy * width + px)] = val;
+      }
+    }
+    return grid;
+  }
   bool loadAgentsFromYaml(const std::string & path)
   {
     if (path.empty()) {
@@ -356,14 +492,17 @@ private:
       return true;
     }
 
-    nav_msgs::msg::Odometry::SharedPtr odom_copy;
+    bool have_any_odom = false;
     {
       std::lock_guard<std::mutex> lock(data_mutex_);
-      odom_copy = latest_robot_odom_;
+      have_any_odom = !robot_odoms_.empty();
     }
 
-    // In GUI mode, only spawn humans AFTER robot odom arrives (meaning gui_ready_gate finished)
-    if (wait_for_gui_ready_ && (!odom_copy || !gazeboServiceExists("/gui/follow"))) {
+    // Always spawn humans after at least one robot model is live in Gazebo.
+    if (!have_any_odom) {
+      return false;
+    }
+    if (wait_for_gui_ready_ && !gazeboServiceExists("/gui/follow")) {
       return false;
     }
 
@@ -389,7 +528,7 @@ private:
     for (const auto & a : agents_.agents) {
       gz::msgs::EntityFactory req;
       req.set_name(gzModelName(a));
-      req.set_sdf(buildHumanSdf(a));
+      req.set_sdf(buildHumanSdf(a, floor_z_));
       req.set_allow_renaming(false);
 
       gz::msgs::Boolean rep;
@@ -422,7 +561,7 @@ private:
       p->set_name(gzModelName(a));
       p->mutable_position()->set_x(a.position.position.x);
       p->mutable_position()->set_y(a.position.position.y);
-      p->mutable_position()->set_z(0.0);
+      p->mutable_position()->set_z(floor_z_);
       p->mutable_orientation()->set_x(0.0);
       p->mutable_orientation()->set_y(0.0);
       p->mutable_orientation()->set_z(std::sin(0.5 * a.yaw));
@@ -541,15 +680,15 @@ private:
       return;
     }
 
-    nav_msgs::msg::Odometry::SharedPtr odom_copy;
+    std::unordered_map<std::string, nav_msgs::msg::Odometry::SharedPtr> odoms_copy;
     nav_msgs::msg::OccupancyGrid::SharedPtr map_copy;
     {
       std::lock_guard<std::mutex> lock(data_mutex_);
-      odom_copy = latest_robot_odom_;
+      odoms_copy = robot_odoms_;
       map_copy = latest_map_;
     }
 
-    if (!odom_copy) {
+    if (odoms_copy.empty()) {
       return;
     }
 
@@ -566,17 +705,55 @@ private:
     }
     req->current_agents = agents_;
 
+    // Select the closest tracked robot physically on this floor (|z - floor_z_| <= tol)
+    std::string chosen_ns;
+    nav_msgs::msg::Odometry::SharedPtr chosen_odom;
+    double best_dist = std::numeric_limits<double>::max();
+    for (const auto & kv : odoms_copy) {
+      const auto & odom = kv.second;
+      if (!odom) {
+        continue;
+      }
+      if (std::abs(odom->pose.pose.position.z - floor_z_) > floor_z_tolerance_) {
+        continue;
+      }
+      const double rx = odom->pose.pose.position.x;
+      const double ry = odom->pose.pose.position.y;
+      double min_d = std::numeric_limits<double>::max();
+      for (const auto & a : agents_.agents) {
+        min_d = std::min(min_d, std::hypot(rx - a.position.position.x, ry - a.position.position.y));
+      }
+      if (min_d < best_dist) {
+        best_dist = min_d;
+        chosen_ns = kv.first;
+        chosen_odom = odom;
+      }
+    }
+
     req->robot.id = 0;
     req->robot.type = hunav_msgs::msg::Agent::ROBOT;
-    req->robot.name = robot_ns_;
     req->robot.radius = 0.38f;
-    req->robot.position = odom_copy->pose.pose;
-    req->robot.yaw = static_cast<float>(yawFromQuat(odom_copy->pose.pose.orientation));
-    req->robot.velocity = odom_copy->twist.twist;
-    req->robot.desired_velocity = 0.75f;
-    req->robot.linear_vel = static_cast<float>(
-      std::hypot(odom_copy->twist.twist.linear.x, odom_copy->twist.twist.linear.y));
-    req->robot.angular_vel = static_cast<float>(odom_copy->twist.twist.angular.z);
+    if (chosen_odom) {
+      req->robot.name = chosen_ns;
+      req->robot.position = chosen_odom->pose.pose;
+      req->robot.yaw = static_cast<float>(yawFromQuat(chosen_odom->pose.pose.orientation));
+      req->robot.velocity = chosen_odom->twist.twist;
+      req->robot.desired_velocity = 0.75f;
+      req->robot.linear_vel = static_cast<float>(
+        std::hypot(chosen_odom->twist.twist.linear.x, chosen_odom->twist.twist.linear.y));
+      req->robot.angular_vel = static_cast<float>(chosen_odom->twist.twist.angular.z);
+    } else {
+      // No robot on this floor: place virtual query far away so crowd continues unaffected.
+      req->robot.name = "off_floor";
+      req->robot.position.position.x = 1000.0;
+      req->robot.position.position.y = 1000.0;
+      req->robot.position.position.z = 0.0;
+      req->robot.position.orientation.w = 1.0;
+      req->robot.yaw = 0.0f;
+      req->robot.desired_velocity = 0.0f;
+      req->robot.linear_vel = 0.0f;
+      req->robot.angular_vel = 0.0f;
+    }
 
     req_in_flight_ = true;
     compute_cli_->async_send_request(
@@ -599,6 +776,10 @@ private:
   }
 
   std::string robot_ns_;
+  std::vector<std::string> robot_namespaces_;
+  double floor_z_{0.0};
+  double floor_z_tolerance_{2.0};
+  std::string map_yaml_path_;
   std::string world_name_;
   double update_rate_hz_{20.0};
   bool spawn_humans_{true};
@@ -607,14 +788,14 @@ private:
 
   gz::transport::Node gz_node_;
   rclcpp::Subscription<nav_msgs::msg::OccupancyGrid>::SharedPtr map_sub_;
-  rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr robot_odom_sub_;
+  std::vector<rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr> robot_odom_subs_;
   rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr markers_pub_;
   rclcpp::Client<hunav_msgs::srv::ComputeAgents>::SharedPtr compute_cli_;
   rclcpp::TimerBase::SharedPtr step_timer_;
 
   std::mutex data_mutex_;
   nav_msgs::msg::OccupancyGrid::SharedPtr latest_map_;
-  nav_msgs::msg::Odometry::SharedPtr latest_robot_odom_;
+  std::unordered_map<std::string, nav_msgs::msg::Odometry::SharedPtr> robot_odoms_;
 
   hunav_msgs::msg::Agents agents_;
   bool humans_spawned_{false};

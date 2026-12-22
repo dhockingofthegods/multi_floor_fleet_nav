@@ -49,6 +49,7 @@ private:
   double persistence_sec_{30.0};
   double glass_padding_m_{0.08};
   int max_points_{4000};
+  unsigned char cost_value_{254};
 
   bool has_last_bounds_{false};
   double last_min_x_{0.0};

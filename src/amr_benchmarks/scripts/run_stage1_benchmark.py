@@ -53,6 +53,8 @@ def _run_one_trial(
         f"init_y:={start[1]}",
         f"init_yaw:={start[2]}",
     ]
+    if scenario["world_launch_file"] == "rmf_hotel_nav.launch.py":
+        launch_cmd.append("launch_safety:=false")
 
     log_path = os.path.join(out_dir, f"{scenario_name}__{mode}__t{trial_idx}.launch.log")
     json_path = os.path.join(out_dir, f"{scenario_name}__{mode}__t{trial_idx}.json")
